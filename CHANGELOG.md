@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.15.1 (Kampflabor 0.2)
+- Overtime ab Runde 20, Standard 40 Runden, Kampfdiagnose mit Aktivierungen, Treffern, Schaden und Overtime-Verlust.
+- Spamton-Einkommen, Jackpot, Vitalentzug, LP-Zuwachs, ausgewählte Provokation, Abheben und Resilienz; Modellgrenzen ausgewiesen.
+- Warnungen bei hoher Limit-/Overtimequote und Kämpfen ohne Schaden.
+
 ## Desk 0.15.0 (Sync 2.1.1 unverändert)
 - Kampflabor Beta: zwei frei wählbare Decks, Katalogtalente, Zielstrategien, Seed und 100–2’000 lokale Kämpfe.
 - Modellierte Grundfähigkeiten, Resistenzen, CDs, Elementbonus und ausgewählte Passive; fehlende Mechaniken und Rundenlimit ausdrücklich ausgewiesen.
