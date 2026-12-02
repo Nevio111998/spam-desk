@@ -1,9 +1,9 @@
 'use strict';
 importScripts('model.js','archive.js','capture.js');
-const WEB='https://nevio111998.github.io/spam-desk/';
+const WEB='https://spam-desk.pages.dev/';
 const ACCOUNT='https://spamgame.com/mon-compte';
 function allowedSender(sender){
- try{const u=new URL(sender.url);return sender.id===chrome.runtime.id&&sender.frameId===0&&u.origin===new URL(WEB).origin&&['/spam-desk/','/spam-desk/index.html'].includes(u.pathname)}catch{return false}
+ try{const u=new URL(sender.url);return sender.id===chrome.runtime.id&&sender.frameId===0&&u.origin===new URL(WEB).origin&&['/','/index.html'].includes(u.pathname)}catch{return false}
 }
 chrome.action.onClicked.addListener(()=>chrome.tabs.create({url:WEB}));
 let syncing=false;
