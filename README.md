@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.1.0 (Desk 0.11.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.1.0 (Desk 0.12.0).
 
 ## Installation
 
@@ -47,3 +47,7 @@ Exakte Suche über erkannte eigene Karten und verfügbare Talente (bis 2 Mio. Va
 ## Shop-Berater (Desk 0.11 / Sync 2.1)
 
 Einmaliges Addon-Update erforderlich, um dailyRolls und halfDailyRolls als reduzierte Shopdaten zu übernehmen. Preis, Währung, Karten-ID, Talent, Nutzungsflag und Ablaufzeit; keine Kaufbelege, Konto- oder Roll-IDs. Der Export ist kein Live-Shop. Wunschlisten testen Einzelersetzungen in Top-10-Decks und gespeicherten Decks oder einem gewählten Deck, keine globale Neuoptimierung pro Kauf. Budgets und Reserven sind veränderbar; keine automatischen Käufe. Alte Sync-Versionen können weiterhin normale Daten übertragen, aber keine Shopangebote.
+
+## Matchanalyse 0.12
+
+Lokale Matchstatistiken, kombinierte Filter, Wilson-Intervalle, getrennte Deck-/Talentgruppen und deskriptive Niederlagenvergleiche. Winrate = Siege / (Siege + Niederlagen). Unbekannte Werte bleiben unbekannt. Keine globale Meta oder MMR-Daten. Kein Addon-Update erforderlich.

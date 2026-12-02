@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.12.0 (Sync 2.1.0 unverändert)
+- Kombinierte Matchfilter, Deck-/Talent-/Kartenstatistiken, Matchups und Niederlagenvergleich.
+- Stichprobengrössen und Wilson-Intervalle, fehlende Werte nicht als Null behandelt.
+- Gefilterter CSV-Export; unverändertes Archiv und Addon.
+
 ## Desk 0.11.0 / Sync 2.1.0
 - Shop-Berater: reduzierte tägliche und halbtägige Angebote, Kosten, Status und Währungen.
 - Budget-/Reserveplanung und Einzelkauf-Screening für fehlende Karten und Talente gegen bestehende Decks.
