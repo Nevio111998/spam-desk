@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.13.2
+- Lazy-Loading ohne hidden/display:none; Bild bekommt vor dem Abruf eine sichtbare Layoutfläche und wird erst nach Laden eingeblendet.
+- Fallback auf kleine offizielle Illustration, automatische Einzelbildprüfung bei bereits aktivierten Bildern; kein Neuaufbau laufender Optimiererberechnungen.
+
 ## Desk 0.13.1
 - Einzelbildtest mit 8-Sekunden-Abbruch, keine Serienabrufe bei nicht erreichbarer Quelle; einstellbarer offizieller Datenordner.
 - Klarere Sync-Statusmeldungen und kürzerer automatischer Timeout. Addon und Archiv unverändert.
