@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 1.3.0 (Desk 0.6.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 1.4.0 (Desk 0.7.0).
 
 ## Installation
 
@@ -25,3 +25,9 @@ Deck-Optimierer ist ein heuristisches Modell, keine Kampfsimulation. Statistiken
 ## Datenschutz
 
 Dieses Repository enthält nur Programmcode. Niemals private Kontoexporte, Matcharchive, Cookies, Tokens oder Datenbank-Backups committen. Die offiziellen Spiel- und Karteninhalte verbleiben bei ihren jeweiligen Rechteinhabern. Die Browser-Erweiterung wird lokal ausgeführt; GitHub Pages allein kann die Erweiterung nicht ersetzen.
+
+## Katalog und Builds
+
+«Online-Katalog prüfen» akzeptiert die offizielle öffentliche index.json-URL von spamgame.com. Die URL wird lokal gespeichert; der Abruf erfolgt nur auf Klick, ohne Zugangsdaten. Keine Rückstufung des Katalogs. Nutzungsbedingungen vor Nutzung prüfen. Bei Fehlern bleibt der bisherige Katalog erhalten. Der Dateiimport bleibt möglich.
+
+Unter Actions → Tests and extension ZIP → erfolgreicher Lauf → Artifacts → SPAM-Sync steht das ZIP bereit. Es enthält keinen Kartenkatalog. Bestehenden Erweiterungsordner aktualisieren, nicht die Erweiterung löschen. Tests lokal: `node --test tests/*.test.cjs` (Node 22).

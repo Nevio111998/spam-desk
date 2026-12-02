@@ -1,0 +1,28 @@
+name: Tests and extension ZIP
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.cjs
+      - run: |
+          for f in archive.js background.js catalog.js desk.js; do node --check "$f"; done
+      - name: Package extension
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          mkdir -p dist
+          zip -j "dist/SPAM-Sync-v${version}.zip" manifest.json index.html archive.js background.js catalog.js desk.js README.md CHANGELOG.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPAM-Sync
+          path: dist/*.zip
+          if-no-files-found: error
