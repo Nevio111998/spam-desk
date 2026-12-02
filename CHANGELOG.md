@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.17.0
+- Deck-Builder 3.0: 12-Zug-Strategiemodell, frühe/späte Phase, Echo, Wahlzweige, Talent- und Elementmotoren.
+- Max-LP-Entzug getrennt, Jackpot-Kontostands-Sensitivität, Resistenzherz, Rollen und Unsicherheiten. Exakte Suche mit Abbruch; Modell 2.0 als Vergleich.
+- Meta, Shop, Kampflabor, Export und Sync unverändert.
+
 ## Desk 0.16.1
 - Sammlungsexport: separate versionierte Tox-/Regelreferenzen, 1.32-Patchbeleg, Tierz-Quellenstatus und persönliche Matchaggregate.
 - Keine erfundenen aktuellen Meta-Winrates oder vollständigen Shopdaten. Kein Sync- oder Simulatorupdate.
