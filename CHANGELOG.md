@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 / Desk 0.8.1
+- Cloudflare Pages als einzige zugelassene Website-Origin, getrennt von TradingDesk.
+- Alte GitHub-Pages-Adresse leitet vor Speicherzugriff um.
+- Regressionstests für Origin und Sender-Validierung.
+
 ## 2.0.0 / Desk 0.8.0
 - GitHub Pages Dashboard mit lokalem Sync-Addon und separatem Website-Speicher.
 - Bestehendes Addon-Archiv beim Sync übernehmen, Rohdaten im Addon bereinigen.

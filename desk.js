@@ -1,3 +1,8 @@
+'use strict';
+// Do not initialize storage or accept messages on the old shared GitHub Pages origin.
+if(location.protocol==='https:'&&(location.origin!=='https://spam-desk.pages.dev'||!['/','/index.html'].includes(location.pathname))){
+ location.replace('https://spam-desk.pages.dev/');
+}else{
 
 'use strict';
 const KEY='spam.desk.v04';const $=id=>document.getElementById(id);const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);if(cls)n.className=cls;return n};
@@ -80,7 +85,7 @@ function webSync(auto){
  controls.forEach(b=>b.disabled=true);
  $('status').textContent=auto?'Warte auf SPAM Sync Addon …':'Warte auf Addon. Danach auf der SPAM-Kontoseite Export anklicken.';
  const finish=()=>{if(!bridgePending)return;clearTimeout(bridgePending.timeout);clearTimeout(bridgePending.detect);bridgePending=null;controls.forEach(b=>b.disabled=false)};
- bridgePending={finish,detect:setTimeout(()=>{$('status').textContent='Kein Addon erkannt. SPAM Sync 2.0 im bisherigen Ordner installieren, neu laden und diese Seite aktualisieren.';finish()},3000),timeout:setTimeout(()=>{$('status').textContent='Zeitüberschreitung. Bitte erneut versuchen.';finish()},150000)};
+ bridgePending={finish,detect:setTimeout(()=>{$('status').textContent='Kein Addon erkannt. SPAM Sync 2.0.1 im bisherigen Ordner installieren, neu laden und diese Seite aktualisieren.';finish()},3000),timeout:setTimeout(()=>{$('status').textContent='Zeitüberschreitung. Bitte erneut versuchen.';finish()},150000)};
 }
 window.addEventListener('message',async e=>{
  if(!isWeb||e.source!==window||e.origin!==location.origin||e.data?.source!=='spam-sync-v2'||!bridgePending)return;
@@ -151,3 +156,5 @@ $('catalogCheck').onclick=async()=>{
 $('localAddon').hidden=!isWeb;
 $('siteNote').hidden=!isWeb;
 initialize();
+
+}

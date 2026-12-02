@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.0 (Desk 0.8.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.1 (Desk 0.8.1).
 
 ## Installation
 
@@ -24,7 +24,7 @@ Deck-Optimierer ist ein heuristisches Modell, keine Kampfsimulation. Statistiken
 
 ## Datenschutz
 
-Dieses Repository enthält nur Programmcode. Niemals private Kontoexporte, Matcharchive, Cookies, Tokens oder Datenbank-Backups committen. Die offiziellen Spiel- und Karteninhalte verbleiben bei ihren jeweiligen Rechteinhabern. Die Browser-Erweiterung wird lokal ausgeführt; GitHub Pages allein kann die Erweiterung nicht ersetzen.
+Dieses Repository enthält nur Programmcode. Niemals private Kontoexporte, Matcharchive, Cookies, Tokens oder Datenbank-Backups committen. Die offiziellen Spiel- und Karteninhalte verbleiben bei ihren jeweiligen Rechteinhabern. Die Browser-Erweiterung wird lokal ausgeführt; Eine statische Website allein kann die Erweiterung nicht ersetzen.
 
 ## Katalog und Builds
 
@@ -32,6 +32,6 @@ Dieses Repository enthält nur Programmcode. Niemals private Kontoexporte, Match
 
 Unter Actions → Tests and extension ZIP → erfolgreicher Lauf → Artifacts → SPAM-Sync steht das ZIP bereit. Es enthält keinen Kartenkatalog. Bestehenden Erweiterungsordner aktualisieren, nicht die Erweiterung löschen. Tests lokal: `node --test tests/*.test.cjs` (Node 22).
 
-## GitHub Pages
+## Cloudflare Pages
 
-Website: https://nevio111998.github.io/spam-desk/. Einmal Sync 2.0 im bestehenden Erweiterungsordner installieren und in Edge neu laden. Auf der Website synchronisieren; das Addon überträgt nach ausdrücklicher Bestätigung nur normalisierte Daten. Das vorhandene IndexedDB-Archiv des Addons wird beim Sync übernommen. Vor dem Update ein Backup anlegen. Das alte lokale Dashboard bleibt über «Lokales Addon öffnen» erreichbar. Die Website verwendet eine eigene IndexedDB und eigenen localStorage; der deutsche Katalog muss gegebenenfalls einmal importiert werden. Die Website teilt ihren Origin mit anderen GitHub-Pages-Projekten desselben Kontos: dort ausgeführter Code kann grundsätzlich auf ihren Browserspeicher zugreifen. Keine Rohdaten oder Zugangsdaten auf GitHub hochladen. Browser-/Addon-Daten können beim Löschen verloren gehen. Website-Löschung entfernt nicht das separate Addon-Archiv. GitHub Pages selbst kann den angemeldeten Export nicht auslösen; das Addon bleibt erforderlich. Änderungen an der Website werden nach Deployment sichtbar, Änderungen am Addon müssen weiterhin installiert werden.
+Website: https://spam-desk.pages.dev/. Einmal Sync 2.0.1 im bestehenden Erweiterungsordner installieren und in Edge neu laden. Auf der Website synchronisieren; das Addon überträgt nach ausdrücklicher Bestätigung nur normalisierte Daten. Das vorhandene IndexedDB-Archiv des Addons wird beim Sync übernommen. Vor dem Update ein Backup anlegen. Das alte lokale Dashboard bleibt über «Lokales Addon öffnen» erreichbar. Die Website verwendet eine eigene IndexedDB und eigenen localStorage; der deutsche Katalog muss gegebenenfalls einmal importiert werden. Die Website hat eine eigene Origin, getrennt von TradingDesk. Der alte GitHub-Pages-Stand wird auf die neue Adresse umgeleitet und darf nicht mehr synchronisieren. GitHub Pages für dieses Repository separat deaktivieren. Keine Rohdaten oder Zugangsdaten auf GitHub hochladen. Browser-/Addon-Daten können beim Löschen verloren gehen. Website-Löschung entfernt nicht das separate Addon-Archiv. Cloudflare Pages selbst kann den angemeldeten Export nicht auslösen; das Addon bleibt erforderlich. Änderungen an der Website werden nach Deployment sichtbar, Änderungen am Addon müssen weiterhin installiert werden.
