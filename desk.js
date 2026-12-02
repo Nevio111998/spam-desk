@@ -44,7 +44,6 @@ function profileV2(c,slot,skillsById){
   const id=String(s.id||''),v=num(s.value),heart=/^Coeur(Feu|Eau|Nature|Terre|Lumiere|Ombre)_[A-Z]$/.exec(id);
   if(heart)gen[heartMap[heart[1]]]+=v;
   else if(/^Spamland_/.test(id))income+=v;
-  else if(/^Spamland_/.test(id)&&v>=0){income+=v;supported++;}
   else if(/^Primitive heal_/.test(id))heal+=hp*v/100;
   else if(/^Life Steal_/.test(id))vamp=Math.max(vamp,v/100);
   else if(/^Aoe_/.test(id))aoe=Math.max(aoe,v/100);
@@ -445,6 +444,7 @@ function simCompileCard(c,slot,skills){if(!c||!Number.isFinite(c.hp)||c.hp<=0)th
  if(talent&&!list(talent.actions).length&&!talent.grantsSkill){total++;issues.push('Talent '+(talent.name||slot)+': keine modellierbaren Aktionen');}
  for(const s of skillList){total++;const id=String(s.id||''),v=num(s.value),m=/^Coeur(Feu|Eau|Nature|Terre|Lumiere|Ombre)_[A-Z]$/.exec(id);
   if(m&&v>=0){heart[heartMap[m[1]]]+=v;supported++;}
+  else if(/^Spamland_/.test(id)&&v>=0){income+=v;supported++;}
   else if(/^Primitive heal_/.test(id)&&v>=0){regen+=v/100;supported++;}
   else if(/^Life Steal_/.test(id)&&v>=0){vamp=Math.max(vamp,v/100);supported++;}
   else issues.push('Passiv '+(s.name||id));
@@ -458,7 +458,7 @@ function simCompileCard(c,slot,skills){if(!c||!Number.isFinite(c.hp)||c.hp<=0)th
  return {id:c.id,slot,hp,res,resilience,start,heart,regen,vamp,income,abilities,issues,supported,total};
 }
 function simCompileDeck(deck,by){if(!Array.isArray(deck)||deck.length!==4||new Set(deck.map(p=>p.id)).size!==4)throw Error('Vier verschiedene Karten je Deck erforderlich.');const skills=new Map();for(const c of by.values())for(const s of list(c.skills))if(s.id)skills.set(s.id,s);return deck.map(p=>simCompileCard(by.get(p.id),p.slot??p.talent??0,skills));}
-function simDamage(base,bonus,resistance,crit=1){return Math.max(0,Math.round(base*Math.max(0,1+.1*bonus)*crit*(1-clamp(resistance,-100,100)/100)));}
+function simDamage(base,bonus,resistance,crit=1){return Math.max(0,Math.round(base*Math.max(0,1+.1*bonus)*crit*(1-clamp(resistance,-50,50)/100)));}
 function simFight(a,b,opts){
  const rng=simRng(opts.seed),first=opts.first===1?1:0,maxRounds=clamp(Math.floor(opts.rounds||40),1,40),trace=[],alive=t=>t.cards.filter(c=>c.hp>0);
  const teams=[a,b].map((deck,i)=>({cards:deck.map((p,j)=>({p,pos:j,hp:p.hp,maxHp:p.hp,income:p.income||0,critBonus:0,taunt:0,damage:0,heal:0,kills:0,abilities:p.abilities.map(x=>({...x,next:Math.max(1,x.cd-(i===first?0:1)),remaining:x.uses}))})),bonus:zeros(),turn:0,spamtons:0,overtimeLoss:0,casts:0,hits:0,damage:0,heal:0}));
