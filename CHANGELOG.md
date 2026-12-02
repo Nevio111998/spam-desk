@@ -1,5 +1,11 @@
 # Changelog
 
+## Desk 0.9.0 (Sync 2.0.1 unverändert)
+- Responsive Übersicht mit Sammlungsfortschritt, archivierter kumulierter Winrate und letzten Kämpfen.
+- Seitennavigation, Kartenraster/Tabelle mit Suche, Filtern und Sortierung; visuelle Deckpositionen.
+- Einstellungen bündeln Katalog, Backups und Datenverwaltung. Gespeicherte Katalogquelle wird bei Prüfung wiederverwendet.
+- Keine externen Kartenillustrationen, keine Änderung an Archivschema, Sync-Addon oder Origin.
+
 ## 2.0.1 / Desk 0.8.1
 - Cloudflare Pages als einzige zugelassene Website-Origin, getrennt von TradingDesk.
 - Alte GitHub-Pages-Adresse leitet vor Speicherzugriff um.
