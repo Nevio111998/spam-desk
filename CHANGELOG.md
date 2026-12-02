@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.17.1
+- Robustheitsmodell 3.1: einzelne Zufallsereignisse, dynamische Kritwerte, effektive Vampirheilung, Kartenverlust, Trigger und Elementmotoren.
+- 48 synthetische Druckszenarien je vorausgewähltem Deck, Mittelwert/P20/P80/SD/CV, sichtbare nicht abgedeckte Mechaniken. Keine echte Winrate.
+
 ## Desk 0.17.0
 - Deck-Builder 3.0: 12-Zug-Strategiemodell, frühe/späte Phase, Echo, Wahlzweige, Talent- und Elementmotoren.
 - Max-LP-Entzug getrennt, Jackpot-Kontostands-Sensitivität, Resistenzherz, Rollen und Unsicherheiten. Exakte Suche mit Abbruch; Modell 2.0 als Vergleich.
