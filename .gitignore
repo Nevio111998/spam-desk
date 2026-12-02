@@ -1,0 +1,7 @@
+dist/
+*.zip
+my-spam-data*.json
+SPAM-Analyse*.json
+SPAM-Matcharchiv*.json
+SPAM-*.csv
+cards.*.json
