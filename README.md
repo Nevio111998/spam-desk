@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.1 (Desk 0.8.1).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.1 (Desk 0.9.0).
 
 ## Installation
 
@@ -35,3 +35,7 @@ Unter Actions → Tests and extension ZIP → erfolgreicher Lauf → Artifacts �
 ## Cloudflare Pages
 
 Website: https://spam-desk.pages.dev/. Einmal Sync 2.0.1 im bestehenden Erweiterungsordner installieren und in Edge neu laden. Auf der Website synchronisieren; das Addon überträgt nach ausdrücklicher Bestätigung nur normalisierte Daten. Das vorhandene IndexedDB-Archiv des Addons wird beim Sync übernommen. Vor dem Update ein Backup anlegen. Das alte lokale Dashboard bleibt über «Lokales Addon öffnen» erreichbar. Die Website verwendet eine eigene IndexedDB und eigenen localStorage; der deutsche Katalog muss gegebenenfalls einmal importiert werden. Die Website hat eine eigene Origin, getrennt von TradingDesk. Der alte GitHub-Pages-Stand wird auf die neue Adresse umgeleitet und darf nicht mehr synchronisieren. GitHub Pages für dieses Repository separat deaktivieren. Keine Rohdaten oder Zugangsdaten auf GitHub hochladen. Browser-/Addon-Daten können beim Löschen verloren gehen. Website-Löschung entfernt nicht das separate Addon-Archiv. Cloudflare Pages selbst kann den angemeldeten Export nicht auslösen; das Addon bleibt erforderlich. Änderungen an der Website werden nach Deployment sichtbar, Änderungen am Addon müssen weiterhin installiert werden.
+
+## Dashboard 0.9
+
+Website-Update ohne Addon-Update: Übersicht, Sammlungsraster und Tabelle, visuelle Decks, Matchanalyse und Einstellungen. Winrate-Verlauf basiert nur auf datierten entschiedenen archivierten Kämpfen, nicht auf Prognosen. Kartenillustrationen sind nicht enthalten. Online-Katalogprüfung verwendet nach erstmaliger Einrichtung die gespeicherte öffentliche URL; kein Hintergrundabruf.
