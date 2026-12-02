@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.13.1
+- Einzelbildtest mit 8-Sekunden-Abbruch, keine Serienabrufe bei nicht erreichbarer Quelle; einstellbarer offizieller Datenordner.
+- Klarere Sync-Statusmeldungen und kürzerer automatischer Timeout. Addon und Archiv unverändert.
+
 ## Desk 0.13.0 (Sync 2.1.0 unverändert)
 - Optionale offizielle Kartenillustrationen mit Künstlernachweis und sicherem Fallback.
 - Karten-Detailansicht, Resistenzen, Fähigkeiten und Talentbesitz; Seltenheitsfilter.
