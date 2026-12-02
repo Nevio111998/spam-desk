@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.16.1
+- Sammlungsexport: separate versionierte Tox-/Regelreferenzen, 1.32-Patchbeleg, Tierz-Quellenstatus und persönliche Matchaggregate.
+- Keine erfundenen aktuellen Meta-Winrates oder vollständigen Shopdaten. Kein Sync- oder Simulatorupdate.
+
 ## Desk 0.16.0 / optional Sync 2.1.2
 - Vollständiger bilingualer Sammlungsexport (JSON/CSV), eigene oder alle Karten, Originaldaten und Metadaten.
 - Gleichversionsprüfung, vollständige Fähigkeiten/Talente/Passivdaten, Besitz und gespeicherte Deckzuordnung; unbekannte Werte null.
