@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SPAM Sync – SPAM Desk",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Startet auf Wunsch den offiziellen SPAM-Kontoexport und übernimmt ihn lokal in SPAM Desk.",
   "permissions": [
     "scripting"

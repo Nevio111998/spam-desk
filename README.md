@@ -75,3 +75,7 @@ Neue Kampfdiagnose unterscheidet Aktivierungen, Treffer, Angriffsschaden und Ove
 ## Kampflabor 0.3 (Desk 0.15.2)
 
 Fix: multi-element full-board attack despite generic damage action, Shado, AoE, Brutal, Reset, partial choice damage. Default 19 rounds; pre-overtime decisions separate. Optional restricted shop scenario with Hearts/Berserk/AoE using published older values and interpolated rarity probabilities, equal family weights, open slots only. Not a complete shop or real win rate. Per-action sample trace and purchase diagnostics. Sources: https://metabot.gg/en/spam/guides/tox-shop and https://metabot.gg/en/spam/mechanics. No addon change.
+
+## Vollständiger Sammlungsexport 0.16
+
+Sammlung/SpamDex → Vollständiger Sammlungsexport → eigene/alle Karten → JSON oder CSV. Deutsch/Englisch exakt gleicher Katalogversion, optional aktuelle Online-Paarprüfung oder lokale Sprachdateien. Originalkarten, Aktionscodes, Beschreibungen, Katalog-Glossar und alle sonstigen Felder vollständig erhalten. CSV enthält eine Metadatenzeile und eine Zeile pro Karte mit vollständigem JSON-Record; keine verschachtelten Daten gehen verloren. Alte Snapshots: nicht sicher belegte Nullwerte bleiben unbekannt. Sync 2.1.2 überträgt zusätzliche ausdrücklich zugelassene Besitzfelder, ohne Konto-IDs oder neue Berechtigungen; bestehende 2.1.1-Synchronisierung bleibt kompatibel. Kein Einfluss auf Kampflabor, Optimierer oder Archiv. Fehlende Spielversion, Level, Kosten oder Niederlagen werden nicht erfunden.

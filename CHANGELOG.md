@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.16.0 / optional Sync 2.1.2
+- Vollständiger bilingualer Sammlungsexport (JSON/CSV), eigene oder alle Karten, Originaldaten und Metadaten.
+- Gleichversionsprüfung, vollständige Fähigkeiten/Talente/Passivdaten, Besitz und gespeicherte Deckzuordnung; unbekannte Werte null.
+- Optional aktuelle DE/EN-Paarprüfung und lokale Sprachdateien. Keine Änderungen an Simulation oder Deckoptimierung.
+
 ## Desk 0.15.2 (Kampflabor 0.3)
 - Fix mehrteiliger Flächenangriffe, Shado-Vampirismus, AoE, Brutal, Reset; Schadensanteil ausgewählter Wahlfähigkeiten.
 - Eingeschränktes Tox-Szenario und Aktionsprotokoll, getrennte Ergebnisse vor/in Overtime. Standard 19 Runden, keine erzwungene Siegquote.
