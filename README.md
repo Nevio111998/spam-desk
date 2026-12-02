@@ -71,3 +71,7 @@ Lokale, reproduzierbare Kämpfe mit explizit begrenzter Mechanik: LP, Elementres
 ## Kampflabor 0.2 (Desk 0.15.1)
 
 Neue Kampfdiagnose unterscheidet Aktivierungen, Treffer, Angriffsschaden und Overtime-Verlust. Overtime und Spamton-Einkommen nach öffentlich dokumentierten Regeln (MetaBot, Client v1.28.1; linearer Overtime-Zuwachs angenommen), Jackpot, Vitalentzug, Max-LP-Zuwachs, ausgewählte Provokation, Resilienz und Abheben. Kein vollständiger Tox-Shop: Jackpot kann überbewertet werden. Max-LP-Anpassung und Statusdauer sind Modellannahmen. Standard 40 Runden inkl. Overtime; 19 Runden optional. Keine Addon-Änderung.
+
+## Kampflabor 0.3 (Desk 0.15.2)
+
+Fix: multi-element full-board attack despite generic damage action, Shado, AoE, Brutal, Reset, partial choice damage. Default 19 rounds; pre-overtime decisions separate. Optional restricted shop scenario with Hearts/Berserk/AoE using published older values and interpolated rarity probabilities, equal family weights, open slots only. Not a complete shop or real win rate. Per-action sample trace and purchase diagnostics. Sources: https://metabot.gg/en/spam/guides/tox-shop and https://metabot.gg/en/spam/mechanics. No addon change.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.15.2 (Kampflabor 0.3)
+- Fix mehrteiliger Flächenangriffe, Shado-Vampirismus, AoE, Brutal, Reset; Schadensanteil ausgewählter Wahlfähigkeiten.
+- Eingeschränktes Tox-Szenario und Aktionsprotokoll, getrennte Ergebnisse vor/in Overtime. Standard 19 Runden, keine erzwungene Siegquote.
+
 ## Desk 0.15.1 (Kampflabor 0.2)
 - Overtime ab Runde 20, Standard 40 Runden, Kampfdiagnose mit Aktivierungen, Treffern, Schaden und Overtime-Verlust.
 - Spamton-Einkommen, Jackpot, Vitalentzug, LP-Zuwachs, ausgewählte Provokation, Abheben und Resilienz; Modellgrenzen ausgewiesen.
