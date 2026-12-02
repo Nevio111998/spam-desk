@@ -55,3 +55,7 @@ Lokale Matchstatistiken, kombinierte Filter, Wilson-Intervalle, getrennte Deck-/
 ## Kartenansicht 0.13
 
 Optionale offizielle Illustrationen über die relativen Artwork-Pfade des lokal importierten Katalogs (spamgame.com/data). Standardmässig deaktiviert. Aktivierung erst nach eigener Prüfung der offiziellen Nutzungsbedingungen. Kein Bildmaterial im Repository. Anonymer CORS-Abruf ohne Referrer; falls der Server dies nicht erlaubt, bleiben Element-Symbole sichtbar. Künstlernachweise aus dem Katalog. Karten-Detaildialog mit Fähigkeiten, Talenten und Resistenzen; Seltenheitsfilter. Sync 2.1.0 bleibt unverändert.
+
+## Sync 2.1.1
+
+Einmaliges Update im bisherigen Addon-Ordner. Tababfrage und offizieller Export erhalten eigene Zeitgrenzen. Bei einem blockierten Export bitte die SPAM-Kontoseite neu laden; kein automatischer Wiederholungsversuch. Archiv und Berechtigungen bleiben unverändert.

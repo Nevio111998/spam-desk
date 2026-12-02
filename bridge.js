@@ -12,7 +12,7 @@
   busy=true;emit('started');
   try{
    if(!confirm('SPAM Sync: Deinen offiziellen Kontoexport abrufen und die bereinigten Spielstatistiken lokal an SPAM Desk auf Cloudflare Pages übergeben? Keine Zugangsdaten oder Rohdaten werden übertragen.')){emit('result',{result:{ok:false,error:'Synchronisierung abgebrochen.'}});return}
-   const result=await chrome.runtime.sendMessage({type:'spam-web-sync',auto:button.id==='sync'});
+   let timer;const auto=button.id==='sync';let result;try{result=await Promise.race([chrome.runtime.sendMessage({type:'spam-web-sync',auto}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Addon-Antwort ausgeblieben. Kontoseite und Erweiterung neu laden.')),auto?75000:150000);})]);}finally{clearTimeout(timer);}
    emit('result',{result});
   }catch(e){emit('result',{result:{ok:false,error:String(e.message||e)}})}
   finally{busy=false}
