@@ -397,6 +397,8 @@ function v31Compile(c,slot,skills){
    if(x.effect==='AddOppHPMax'&&x.min<0){unknown('LP-Transferziel unklar');continue;}
    if(x.effect==='SetHPInPercent'){unknown('LP-Setzungsziel unklar');continue;}
    if(x.effect==='AddOppCardCriticChance'&&!/Heilt|verbündet|Präzision|Grundschaden/i.test(txt)){unknown('Krit-Ziel unklar');continue;}
+   if(x.effect==='DamageOpponentHPMAX')unknown('Prozent-LP-Schaden: Multiplikator-/Resistenzregel nicht verifiziert');
+   if(x.effect==='AddCardHPMax'||x.effect==='AddAllPlayerHPMax'||x.effect==='AddOppHPMax')if(!/LP und max\. LP/i.test(txt))unknown('Max-LP-Änderung: gleichzeitige aktuelle LP-Änderung angenommen');
    safe.push({...x,critOnly:critOnly&&['AddCardCriticChance','AddOppCardCriticChance','AddCooldown'].includes(x.effect)});
   }
   if(!safe.length&&!/Provokation/i.test(txt)){unknown('keine auswertbare Aktion');continue;}
@@ -430,7 +432,7 @@ function v31Trial(profiles,mode,scenario,seed,trace=false){
   for(const c of live){
    if(c.hp<=0)continue;
    for(const a of c.abilities){
-    if(c.hp<=0||!living(enemy).length||a.next>turn||a.used>=a.limit)continue;
+    if(c.hp<=0||a.next>turn||a.used>=a.limit)continue;
     if(a.cost&&(a.cost.element==='hp'?c.hp<=a.cost.value:bonus[a.cost.element]<a.cost.value))continue;
     if(a.cost){if(a.cost.element==='hp')c.hp-=a.cost.value;else bonus[a.cost.element]-=a.cost.value;}
     a.used++;c.casts++;a.next=turn+a.cd;
@@ -444,7 +446,7 @@ function v31Trial(profiles,mode,scenario,seed,trace=false){
     const emult=e=>Math.max(0,1+.1*(prior[e]||0)*c.p.mult);
     const hpEffect=(x,v)=>{const old=x.hp;grow(x,v);if(x.hp<=0&&old>0)death(x,turn,own.includes(x));};
     for(const x of acts){
-     if(x.critOnly&&!critical)continue;
+     if(c.hp<=0)break;if(x.critOnly&&!critical)continue;
      const ef=x.effect,v=v31Roll(x,rng),e=ef==='DamageWithCardElement'||ef==='AddAllPlayerAttackWithCardType'?c.p.element:x.element;
      if(!foe||foe.hp<=0)foe=target(e,c.p.brutal);if(!friend||friend.hp<=0)friend=ally();
      if(['damage','DamageAll','DamageWithCardElement','DamageOpponentHPMAX','DamageCasterSpamton'].includes(ef)){
@@ -470,7 +472,7 @@ function v31Trial(profiles,mode,scenario,seed,trace=false){
      else if(ef==='AddAllPlayerResistance')for(const z of living(own))for(const k of ELS)z.res[k]+=v;
      else if(ef==='AddAllPlayerCritick'||ef==='AddAllOpponentCritick')for(const z of living(own))z.crit+=v;
      else if(ef==='AddAllPlayerMiss')for(const z of living(own))z.precision-=v;
-     else if(ef==='AddOppCardCriticChance'&&friend)friend.crit+=v;
+     else if(ef==='AddOppCardCriticChance'&&friend){const z=/zufälligen verbündeten Karte/i.test(a.txt)?pick(living(own)):friend;if(z)z.crit+=v;}
      else if(ef==='AddOppCardCriticRatio'){if(/allen Karten auf dem Feld/i.test(a.txt))for(const z of living(own))z.critMult+=v;else if(friend)friend.critMult+=v;}
      else if(ef==='AddOppCardMiss'&&friend)friend.precision-=v;
      else if(ef==='AddOppCardBaseDamage'){const targets=/allen verbündeten Karten/i.test(a.txt)?living(own):friend?[friend]:[];for(const z of targets)z.base+=v;}
@@ -485,7 +487,7 @@ function v31Trial(profiles,mode,scenario,seed,trace=false){
     }
     // Only actual target HP damage, capped by missing caster HP; no heal on miss or overkill.
     healOne(c,dealt*Math.max(c.p.vamp,a.castVamp),c,true);
-    if(c.p.counter>0){c.hp-=Math.min(c.hp,dealt*c.p.counter);death(c,turn,true);}
+    if(c.hp>0&&c.p.counter>0&&dealt>0){c.hp-=Math.min(c.hp,dealt*c.p.counter);death(c,turn,true);}
     if(c.p.reset&&killCount>kills)a.next=turn+1; // no unverified same-turn repeat
    }
   }
@@ -505,8 +507,8 @@ function v31Trial(profiles,mode,scenario,seed,trace=false){
  const score=ELS.includes(mode)?bonus[mode]:mode==='economy'?incomeTotal/V3_TURNS:metrics.reduce((s,v,i)=>s+v*weights[i],0);
  return {score,damage,heal,vampHeal,drain,generated,bonus,hpRemaining,enemyRemaining,alive:living(own).length,survival:survival/V3_TURNS,deathCount,killCount,income:incomeTotal/V3_TURNS,cards:own.map(c=>({id:c.p.id,hp:c.hp,damage:c.damage,heal:c.heal,vamp:c.vamp,generated:c.generated,casts:c.casts})),turns,events};
 }
-function v31Summary(rows){const mean=k=>rows.reduce((s,x)=>s+x[k],0)/rows.length,sorted=rows.map(x=>x.score).sort((a,b)=>a-b),avg=mean('score'),sd=Math.sqrt(sorted.reduce((s,v)=>s+(v-avg)**2,0)/sorted.length),quantile=p=>sorted[Math.floor((sorted.length-1)*p)];
- return {n:rows.length,mean:avg,sd,p20:quantile(.2),p80:quantile(.8),cv:avg>0?sd/avg:null,rank:.7*avg+.3*quantile(.2),damage:mean('damage'),heal:mean('heal'),vampHeal:mean('vampHeal'),alive:mean('alive'),survival:mean('survival'),generated:mean('generated'),deaths:mean('deathCount'),income:mean('income')};}
+function v31Summary(rows){const mean=k=>rows.reduce((s,x)=>s+x[k],0)/rows.length,distribution=k=>{const sorted=rows.map(x=>x[k]).sort((a,b)=>a-b),avg=mean(k),sd=Math.sqrt(sorted.reduce((s,v)=>s+(v-avg)**2,0)/sorted.length),quantile=p=>sorted[Math.floor((sorted.length-1)*p)];return {mean:avg,sd,p20:quantile(.2),p80:quantile(.8),min:sorted[0],max:sorted.at(-1),cv:avg>0?sd/avg:null};},q=distribution('score'),damageDistribution=distribution('damage');
+ return {n:rows.length,...q,rank:.7*q.mean+.3*q.p20,damage:damageDistribution.mean,damageDistribution,heal:mean('heal'),vampHeal:mean('vampHeal'),alive:mean('alive'),survival:mean('survival'),generated:mean('generated'),deaths:mean('deathCount'),income:mean('income')};}
 function v31Evaluate(profiles,mode){const all=[],scenarios=[];for(const s of V31_SCENARIOS){const rows=[];for(let i=0;i<V31_REPS;i++)rows.push(v31Trial(profiles,mode,s,(1234567+i*7919)>>>0));all.push(...rows);scenarios.push({id:s.id,...v31Summary(rows)});}
  return {...v31Summary(all),scenarios,coverage:{covered:profiles.reduce((s,p)=>s+p.covered,0),total:profiles.reduce((s,p)=>s+p.total,0),cards:profiles.map(p=>({id:p.id,covered:p.covered,total:p.total,issues:p.issues}))}};}
 async function rankDecksV31(mode,locks,withHistory,onProgress=()=>{},cancel=()=>false){
@@ -523,7 +525,7 @@ async function rankDecksV31(mode,locks,withHistory,onProgress=()=>{},cancel=()=>
  return {...initial,results:result.sort((a,b)=>b.score-a.score).slice(0,10),baseline,shortlist:initial.results.length};
 }
 function v31Details(box,r){const q=r.stress,b=infoBlock('Robustheitsprofil · 48 Druckszenarien');
- b.append(table(['Ø Szenariopunkte','20%-Quantil','80%-Quantil','Standardabweichung','Variationskoeffizient'],[[fmtV2(q.mean),fmtV2(q.p20),fmtV2(q.p80),fmtV2(q.sd),q.cv===null?'–':fmtV2(q.cv*100)+' %']]),table(['Szenario','Ø Punkte','P20','Ø Schaden gesamt','Ø Heilung','Ø Vampirheilung','Ø lebende Karten am Ende'],q.scenarios.map(x=>[x.id,fmtV2(x.mean),fmtV2(x.p20),fmtV2(x.damage),fmtV2(x.heal),fmtV2(x.vampHeal),fmtV2(x.alive)])),el('p','Ø lebende Karten über alle Züge: '+fmtV2(q.survival)+' · Ø erzeugte Elementpunkte: '+fmtV2(q.generated)+' · statisches Modell 3.0: '+fmtV2(r.staticScore)+' (andere Einheit). Rang = 70 % Mittelwert + 30 % unteres 20%-Quantil, ggf. kleine Historienkorrektur.'),el('p','Katalogabdeckung im Druckmodell: '+q.coverage.covered+'/'+q.coverage.total+' Fähigkeiten/Passive/Talente vollständig innerhalb der angenommenen Regeln; keine Aussage über echte Spielabdeckung.','notice'),table(['Karte','Abdeckung','Nicht vollständig bewertete Effekte'],q.coverage.cards.map(x=>[name(x.id),x.covered+'/'+x.total,x.issues.join(' · ')||'–'])));
+ const dd=q.damageDistribution;b.append(table(['Kennzahl','Mittelwert','P20','P80','Std.-Abw.','CV','Min / Max'],[['Szenariopunkte',fmtV2(q.mean),fmtV2(q.p20),fmtV2(q.p80),fmtV2(q.sd),q.cv===null?'–':fmtV2(q.cv*100)+' %',fmtV2(q.min)+' / '+fmtV2(q.max)],['Effektiver Gesamtschaden',fmtV2(dd.mean),fmtV2(dd.p20),fmtV2(dd.p80),fmtV2(dd.sd),dd.cv===null?'–':fmtV2(dd.cv*100)+' %',fmtV2(dd.min)+' / '+fmtV2(dd.max)]]),table(['Szenario','Ø Punkte','P20','Ø Schaden gesamt','Schaden Std.-Abw.','Ø Heilung','Ø Vampirheilung','Ø lebende Karten am Ende'],q.scenarios.map(x=>[x.id,fmtV2(x.mean),fmtV2(x.p20),fmtV2(x.damage),fmtV2(x.damageDistribution.sd),fmtV2(x.heal),fmtV2(x.vampHeal),fmtV2(x.alive)])),el('p','Ø lebende Karten über alle Züge: '+fmtV2(q.survival)+' · Ø erzeugte Elementpunkte: '+fmtV2(q.generated)+' · statisches Modell 3.0: '+fmtV2(r.staticScore)+' (andere Einheit). Rang = 70 % Mittelwert + 30 % unteres 20%-Quantil, ggf. kleine Historienkorrektur.'),el('p','Katalogabdeckung im Druckmodell: '+q.coverage.covered+'/'+q.coverage.total+' Fähigkeiten/Passive/Talente vollständig innerhalb der angenommenen Regeln; keine Aussage über echte Spielabdeckung.','notice'),table(['Karte','Abdeckung','Nicht vollständig bewertete Effekte'],q.coverage.cards.map(x=>[name(x.id),x.covered+'/'+x.total,x.issues.join(' · ')||'–'])));
  box.append(b);}
 
 function renderOptimizer(c){
