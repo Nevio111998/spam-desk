@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.14.0 (Sync 2.1.1 unverändert)
+- Meta-Labor: relative theoretische S–D-Tiers, Strategie- und Besitzfilter, Katalogtalente.
+- Beam-Suche über gesamten Katalog, Top 10 verschiedene Karten-Sets, spielbare Ersatzdecks und Shop-Zieldeck.
+- Persönliche Ranked-Historie getrennt vom Modell, keine globalen Winrate-Behauptungen.
+
 ## Desk 0.13.3 / Sync 2.1.1
 - Addon-seitige Zeitbegrenzung für Tababfrage und Export, verspätete Injektion startet keinen Export.
 - Bridge-Antwort begrenzt, Website wartet etwas länger als Bridge. Keine automatischen Wiederholungen; bessere Fehlermeldungen. Speicher und Berechtigungen unverändert.

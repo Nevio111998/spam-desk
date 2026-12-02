@@ -59,3 +59,7 @@ Optionale offizielle Illustrationen über die relativen Artwork-Pfade des lokal 
 ## Sync 2.1.1
 
 Einmaliges Update im bisherigen Addon-Ordner. Tababfrage und offizieller Export erhalten eigene Zeitgrenzen. Bei einem blockierten Export bitte die SPAM-Kontoseite neu laden; kein automatischer Wiederholungsversuch. Archiv und Berechtigungen bleiben unverändert.
+
+## Meta-Labor 0.14
+
+Theoretische relative S–D-Tiers aus Einzelprofilen des geladenen Katalogs; optional alle Katalogtalente, auch noch nicht freigeschaltete. Keine globalen Winrates. Beam-Suche über alle Profile je Tiefe, Breite 48 plus Elementvielfalt beim ersten Schritt; nicht erschöpfend. Top 10 unterschiedliche Karten-Sets, Besitz- und Talentabgleich, schrittweise spielbare Ersatzdecks und Zieldeck-Übergabe an Shop-Berater. Persönliche Winrate separat aus bestätigten menschlichen Ranked-Archivmatches. Keine Änderungen am Addon, Daten oder Berechtigungen.
