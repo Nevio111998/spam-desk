@@ -510,7 +510,7 @@ function simFight(a,b,opts){
     const killsBefore=c.kills,damageBefore=team.damage,healBefore=team.heal;
     if(x.taunt)c.taunt=x.taunt;
     const crit=rng()<clamp(x.crit+c.critChanceBonus,0,1)?Math.max(1,x.mult+c.critBonus):1;let damage=0;const targets=new Map();let ally=null;
-    let actions=x.actions;if(x.choice){const branches=[1,2].map(k=>x.actions.filter(a=>a.chain===k));const value=acts=>acts.reduce((n,a)=>n+(a.min+a.max)/2*(1+.1*(team.bonus[a.element]||0)),0);actions=branches.sort((a,b)=>value(b)-value(a))[0];}
+    let actions=x.actions;if(x.choice){const branches=[1,2].map(k=>x.actions.filter(a=>a.chain===k));const value=acts=>{const live=alive(enemy),taunted=live.filter(z=>z.taunt>0),eligible=taunted.length&&!c.p.brutal?taunted:live;return Math.max(0,...eligible.map(target=>acts.reduce((n,a)=>n+simDamage((a.min+a.max)/2,team.bonus[a.element]||0,c.p.brutal?0:resistance(target,a.element),amp()),0)));};actions=branches.sort((a,b)=>value(b)-value(a))[0];}
     for(const act of actions){const e=x.randomHeal&&act.kind==='heal'?ELS[Math.floor(rng()*ELS.length)]:act.element,v=simRoll(act,rng),bonus=team.bonus[e]||0;
      if(act.effect==='AddAllPlayerAttack'||act.effect==='AddAllPlayerAttackRandomTeam'){const es=act.effect==='AddAllPlayerAttackRandomTeam'?[ELS[Math.floor(rng()*ELS.length)]]:e==null?ELS:[e];for(const k of es)team.bonus[k]+=v;}
      else if(act.effect==='DamageCasterSpamton'){const target=enemyTarget(enemy,null,opts.policy?.[i]);if(target)damage+=hit(team,c,target,Math.max(0,Math.round(team.spamtons*crit)));}
