@@ -166,6 +166,112 @@ function renderOptimizer(c){
  };
 }
 
+
+// Shop advisor: evaluates one acquisition at a time, against the existing best deck or a selected saved deck.
+const SHOP_CURRENCY={free:'Gratis-Auswahl',crystals:'Kristalle',spam:'Spam',unknown:'Unbekannte Währung'};
+function shopOfferState(g,now=Date.now()){
+ if(g.used===true)return 'Als genutzt markiert';
+ if(g.end&&Number.isFinite(Date.parse(g.end))&&Date.parse(g.end)<=now)return 'Abgelaufen';
+ if(g.used!==false||!g.end||!Number.isFinite(Date.parse(g.end))||g.currency==='unknown')return 'Status unklar';
+ return 'Unbenutzt · im Spiel prüfen';
+}
+function shopAcquisition(o,owned,by){
+ const c=by.get(o.id),k=owned.get(o.id);
+ if(!c)return {kind:'unknown',label:'Katalogeintrag fehlt'};
+ if(!o.standard)return {kind:'cosmetic',label:'Andere Kartenvariante – nicht bewertet'};
+ if(!k&&o.slot===0)return {kind:'card',label:'Neue Karte'};
+ if(!k)return {kind:'unknown',label:'Talent ohne eigene Basiskarte – Freischaltung unklar'};
+ if(o.slot>0&&!list(k.talents).includes(o.slot)&&list(c.talents).some(t=>t.slot===o.slot))return {kind:'talent',label:'Neues Talent'};
+ return {kind:'duplicate',label:'Bereits vorhanden – möglicher Duplikatnutzen unbekannt'};
+}
+function shopCandidate(profile,cores,baseline,mode){
+ let best=null,removed=null;
+ for(const deck of cores){
+  if(deck.length!==4)continue;
+  const existing=deck.findIndex(k=>k.id===profile.id);
+  const positions=existing>=0?[existing]:[0,1,2,3];
+  for(const i of positions){const p=deck.slice();p[i]=profile;if(new Set(p.map(x=>x.id)).size!==4)continue;const r=scoreDeckV2(p,mode,new Map(),false);if(!best||r.score>best.score){best=r;removed=deck[i];}}
+ }
+ if(!best)return null;
+ const delta=best.score-baseline.score;
+ return {r:best,removed,delta,percent:baseline.score>0?100*delta/baseline.score:null};
+}
+function shopAdvice(g,o,kind,assessment,budget,now=Date.now()){
+ const state=shopOfferState(g,now);
+ if(state!=='Unbenutzt · im Spiel prüfen')return state;
+ if(kind==='duplicate')return 'Überspringen für Deckstärke';
+ if(!['card','talent'].includes(kind))return 'Nicht bewertbar';
+ if(g.currency==='free'&&o.cost===0)return 'Gratis-Auswahl prüfen';
+ if(g.currency!=='crystals'&&g.currency!=='spam')return 'Preis/Währung unklar';
+ if(o.cost>budget[g.currency])return 'Ausserhalb Budget';
+ if(!assessment)return 'Noch nicht berechnet';
+ if(assessment.delta<=0)return 'Sparen – kein Plus im getesteten Modell';
+ if(assessment.percent!==null&&assessment.percent>=5)return 'Hohe Modellpriorität · prüfen';
+ return 'Kleine Verbesserung · abwägen';
+}
+function renderShop(c){
+ c.append(el('p','Shop-Berater · bewertet neue Karten und Talente anhand deines Optimierer-Modells. Keine automatischen Käufe, keine angenommenen Preise.'));
+ const shop=data.shop,owned=new Map(data.cards.map(k=>[k.id,k])),skills=new Map();for(const k of byId.values())for(const s of list(k.skills))if(s.id)skills.set(s.id,s);
+ const panel=infoBlock('Budget und Ziel'),budget=el('div',undefined,'shop-controls'),mode=el('select'),target=el('select'),reserve=el('input'),premiumReserve=el('input'),run=el('button','Kaufprioritäten berechnen','primary'),out=el('div'),offersBox=el('div');
+ for(const [v,l] of [['balanced','Ausgewogen'],['aggressive','Aggressiv'],['defensive','Defensiv'],['economy','Economy'],['synergy','Elementsynergie']]){const o=el('option',l);o.value=v;mode.append(o);}
+ const any=el('option','Bestes eigenes Deck (Top 10 + gespeicherte Decks)');any.value='all';target.append(any);
+ data.decks.forEach((d,i)=>{if(d.cards.length===4){const o=el('option',d.name||'Deck '+(i+1));o.value=String(i);target.append(o);}});
+ const field=(label,node)=>{const f=el('label',undefined,'shop-field');f.append(el('span',label),node);return f;};
+ reserve.type=premiumReserve.type='number';reserve.min=premiumReserve.min='0';reserve.step=premiumReserve.step='1';reserve.max=String(data.summary.crystals);premiumReserve.max=String(data.summary.spam);reserve.value=String(Math.min(250,data.summary.crystals));premiumReserve.value=String(data.summary.spam);
+ const getBudget=()=>({crystals:Math.max(0,data.summary.crystals-clamp(Math.trunc(Number(reserve.value)||0),0,data.summary.crystals)),spam:Math.max(0,data.summary.spam-clamp(Math.trunc(Number(premiumReserve.value)||0),0,data.summary.spam))});
+ budget.append(field('Optimierungsziel',mode),field('Vergleichsdeck',target),field('Kristallreserve',reserve),field('Spam-Reserve',premiumReserve));
+ const bal=el('p');function balances(){const b=getBudget();bal.textContent='Verfügbar nach Reserve: '+b.crystals.toLocaleString('de-CH')+' Kristalle · '+b.spam.toLocaleString('de-CH')+' Spam (Kontostand: '+data.summary.crystals+' / '+data.summary.spam+').';}
+ panel.append(budget,bal,el('p','Voreinstellung: 250 Kristalle bzw. vorhandener kleinerer Bestand zurückhalten; gesamten Spam-Bestand schützen. Beides veränderbar. Preise gelten je Angebot, nicht als Einkaufswagen.'),run);c.append(panel);
+ let assessments=null,lastMode='',showAll=false;
+ function price(g,o){return o.cost.toLocaleString('de-CH')+' '+(g.currency==='free'?'(Gratis-Auswahl)':SHOP_CURRENCY[g.currency]);}
+ function drawOffers(){
+  offersBox.replaceChildren(el('h3','Angebote aus dem Kontoexport'));
+  if(!shop||shop.version!==1||!Array.isArray(shop.groups)){offersBox.append(el('p','Noch keine Shopdaten. Sync-Addon 2.1.0 einmal im bestehenden Ordner aktualisieren und synchronisieren. Alternativ offiziellen JSON-Export manuell importieren. Die Kauf-Wunschliste unten funktioniert trotzdem.','notice'));return;}
+  const b=getBudget(),now=Date.now(),groups=shop.groups.filter(g=>showAll||shopOfferState(g,now)==='Unbenutzt · im Spiel prüfen');
+  offersBox.append(el('p','Exportstand: '+date(shop.generatedAt)+' · Kein Live-Shop. Ablaufzeit und Nutzungsflag stammen aus dem Export; ein noch nicht abgelaufener Eintrag kann auch eine spätere Auswahl sein. Verfügbarkeit, Auswahlregeln und endgültigen Preis im Spiel prüfen.'));
+  const toggle=el('button',showAll?'Nur unbenutzte / nicht abgelaufene Gruppen':'Auch genutzte, abgelaufene und unklare Gruppen zeigen');toggle.onclick=()=>{showAll=!showAll;drawOffers()};offersBox.append(toggle);
+  for(const g of groups){
+   const block=infoBlock(SHOP_CURRENCY[g.currency]||'Unbekannt');block.append(el('p',shopOfferState(g,now)+' · Ende: '+date(g.end)));
+   const rows=list(g.offers).map(o=>{const k=shopAcquisition(o,owned,byId),a=assessments?.get(o.id+':'+o.slot),valid=['card','talent'].includes(k.kind),delta=valid&&a?fmtV2(a.delta)+(a.percent===null?' Punkte':' Pkt. / '+fmtV2(a.percent)+' %'):'–';
+    const efficiency=valid&&a&&o.cost>0&&g.currency!=='free'&&g.currency!=='unknown'?fmtV2(100*a.delta/o.cost):'–';
+    return {o,k,a,valid,delta,efficiency};}).sort((x,y)=>(y.valid&&y.a?y.a.delta:-Infinity)-(x.valid&&x.a?x.a.delta:-Infinity));
+   block.append(table(['Karte / Talent','Preis','Art','Modellplus','Punkte / 100 Währung','Hinweis'],rows.map(({o,k,a,valid,delta,efficiency})=>[name(o.id)+' · '+talentName(o.id,o.slot),price(g,o),k.label,delta,efficiency,shopAdvice(g,o,k.kind,valid?a:null,b,now)])));offersBox.append(block);
+  }
+  if(!groups.length)offersBox.append(el('p','Keine unbenutzten, noch nicht abgelaufenen Gruppen im letzten Export.','notice'));
+ }
+ function invalidate(){assessments=null;out.replaceChildren(el('p','Ziel geändert – bitte neu berechnen.','notice'));drawOffers();}
+ mode.onchange=target.onchange=invalidate;reserve.oninput=premiumReserve.oninput=()=>{balances();drawOffers();};balances();drawOffers();c.append(offersBox,out);
+ run.onclick=async()=>{
+  const snapshot=data,selected=mode.value,chosen=target.value;run.disabled=mode.disabled=target.disabled=true;assessments=null;drawOffers();out.replaceChildren(el('p','Berechne Vergleichsdeck und mögliche Einzelkäufe …','notice'));
+  try{
+   if(byId.size===0)throw Error('Deutscher Kartenkatalog fehlt.');
+   let baseline,cores;
+   if(chosen==='all'){
+    const result=await rankDecksV2(selected,[],false,(n,total)=>out.replaceChildren(el('p','Vergleich: '+n.toLocaleString('de-CH')+' / '+total.toLocaleString('de-CH')+' Talentvarianten','notice')));
+    if(!result.results.length)throw Error('Mindestens vier erkannte eigene Karten nötig.');
+    baseline=result.results[0];cores=[...result.results.map(x=>x.p),...result.baseline.filter(x=>x.r).map(x=>x.r.p)];
+   }else{
+    const pool=buildPoolV2(snapshot.cards,byId,[]),d=snapshot.decks[Number(chosen)],p=d?.cards.map(k=>pool.find(x=>x.id===k.id)?.profiles.find(x=>x.slot===k.talent));
+    if(!p||p.length!==4||!p.every(Boolean)||new Set(p.map(k=>k.id)).size!==4)throw Error('Dieses Deck kann nicht vollständig bewertet werden.');
+    baseline=scoreDeckV2(p,selected,new Map(),false);cores=[p];
+   }
+   if(data!==snapshot)throw Error('Daten wurden während der Berechnung aktualisiert. Bitte erneut berechnen.');
+   const result=new Map(),wish=[],talents=[];
+   for(const k of byId.values()){
+    const own=owned.get(k.id),slots=own?list(k.talents).map(t=>t.slot).filter(s=>s>0&&!list(own.talents).includes(s)):[0];
+    for(const slot of [...new Set(slots)]){const a=shopCandidate(profileV2(k,slot,skills),cores,baseline,selected);if(a){result.set(k.id+':'+slot,a);(own?talents:wish).push({id:k.id,slot,a});}}
+   }
+   assessments=result;lastMode=selected;drawOffers();out.replaceChildren();
+   const overview=infoBlock('Modell-Benchmark');overview.append(el('div',fmtV2(baseline.score),'dash-value'),el('p',baseline.p.map(k=>name(k.id)+' · '+talentName(k.id,k.slot)).join(' / ')),el('p','Einzelkauf-Screening: neue Karte bzw. neues Talent wird in den getesteten Decks an einer Stelle ersetzt. '+(chosen==='all'?'Ausgangspunkt ist das stärkste berechnete eigene Deck; Top 10 und gespeicherte Decks bilden die Kandidatenbasis.':'Ausgangspunkt ist das gewählte Deck.')+' Keine erschöpfende Neuberechnung sämtlicher Decks nach jedem Kauf. Keine Kombination mehrerer Käufe.'));
+   out.append(overview);
+   function drawWish(title,arr){const block=infoBlock(title);const top=arr.sort((a,b)=>b.a.delta-a.a.delta).slice(0,15);block.append(el('p','Preis und tatsächliche Verfügbarkeit unbekannt, ausser wenn im Export oben aufgeführt. Nur modellierte Einzelverbesserung; kein Kaufauftrag.'));if(top.length)block.append(table(['Karte / Talent','Modellplus','Ersetzt','Vorschlag'],top.map(x=>[name(x.id)+' · '+talentName(x.id,x.slot),fmtV2(x.a.delta)+(x.a.percent===null?'':' / '+fmtV2(x.a.percent)+' %'),name(x.a.removed.id)+' · '+talentName(x.a.removed.id,x.a.removed.slot),x.a.r.p.map(p=>name(p.id)+' · '+talentName(p.id,p.slot)).join(' / ')])));else block.append(el('p','Keine bewertbaren Kandidaten.'));out.append(block);}
+   drawWish('Wunschliste: fehlende Karten',wish);drawWish('Wunschliste: fehlende Talente',talents);
+   out.append(el('p','Modellpunkte sind keine Winrate. Kleine Unterschiede können Modellrauschen sein. Gratis-Auswahlen können auch ohne Deckverbesserung sammelwürdig sein. Preise für unterschiedliche Währungen niemals direkt vergleichen.','notice'));
+  }catch(e){out.replaceChildren(el('p','Berechnung fehlgeschlagen: '+e.message,'notice'));}
+  finally{run.disabled=mode.disabled=target.disabled=false;}
+ };
+}
+
 // Dashboard helpers: purely descriptive statistics, no modelled win probabilities.
 function dashboardCounts(d,ids){const owned=new Set(d.cards.map(c=>c.id)),recognized=[...owned].filter(id=>ids.has(id)).length,total=ids.size;const wins=d.matches.filter(m=>m.result==='Sieg').length,losses=d.matches.filter(m=>m.result==='Niederlage').length;return {owned:owned.size,recognized,total,missing:total?total-recognized:null,coverage:total?recognized/total:null,wins,losses,draws:d.matches.filter(m=>m.result==='Unentschieden').length,open:d.missions.filter(m=>!m.done).length};}
 function winSeries(matches){let w=0,l=0;return [...matches].filter(m=>m.date&&Number.isFinite(Date.parse(m.date))&&['Sieg','Niederlage'].includes(m.result)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.id.localeCompare(b.id,undefined,{numeric:true})).map(m=>{if(m.result==='Sieg')w++;else l++;return {date:m.date,rate:100*w/(w+l),n:w+l}});}
@@ -193,7 +299,7 @@ function renderOverview(c){const a=dashboardCounts(data,new Set(byId.keys()));c.
  const recent=infoBlock('Letzte Kämpfe'),missions=infoBlock('Missionen & nächste Schritte');
  const ms=[...data.matches].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id,undefined,{numeric:true})).slice(0,8),chips=el('div',undefined,'match-chips');for(const m of [...ms].reverse()){const chip=el('span',m.result==='Sieg'?'S':m.result==='Niederlage'?'N':m.result==='Unentschieden'?'U':'?', 'match-chip '+(m.result==='Sieg'?'win':m.result==='Niederlage'?'loss':''));chip.title=date(m.date)+' · '+m.result;chips.append(chip);}recent.append(chips);if(ms.length)recent.append(table(['Datum','Modus','Ergebnis'],ms.slice(0,5).map(m=>[date(m.date),m.bot===true?'Bot':m.mode,el('span',m.result,m.result==='Sieg'?'win':m.result==='Niederlage'?'loss':'')])));else recent.append(el('p','Noch keine archivierten Kämpfe.'));
  missions.append(el('div',a.open+' offen','dash-value'),el('p',data.missions.length-a.open+' von '+data.missions.length+' erledigt'));if(data.missions.length)missions.append(progress(100*(data.missions.length-a.open)/data.missions.length));missions.append(el('p','Missionsdetails hängen vom Export ab. Deck-Empfehlungen sind aktuell heuristisch.'));
- grid.append(recent,missions);c.append(grid);const actions=el('div',undefined,'dash-actions');actions.append(jump('Sammlung ansehen','Sammlung'),jump('Meine Decks vergleichen','Decks'),jump('Decks berechnen (Beta)','Optimierer'),jump('Matcharchiv ansehen','Matches'),jump('Missionen prüfen','Missionen'),jump('Katalog / Backups','Einstellungen'));c.append(actions);}
+ grid.append(recent,missions);c.append(grid);const actions=el('div',undefined,'dash-actions');actions.append(jump('Sammlung ansehen','Sammlung'),jump('Meine Decks vergleichen','Decks'),jump('Decks berechnen (Beta)','Optimierer'),jump('Matcharchiv ansehen','Matches'),jump('Missionen prüfen','Missionen'),jump('Shop-Berater öffnen','Shop'),jump('Katalog / Backups','Einstellungen'));c.append(actions);}
 let collectionView='grid',collectionSort='name',ownership='all';
 function renderCollection(c,isOwned){const own=new Map(data.cards.map(k=>[k.id,k])), controls=el('div',undefined,'row collection-toolbar'),search=el('input');search.id='search';search.placeholder='Name, Element oder Fähigkeit suchen';search.value=query;search.setAttribute('aria-label','Karten suchen');
  const f=el('select');f.setAttribute('aria-label','Elementfilter');for(const [v,l] of [['all','Alle Elemente'],...Object.entries(elementsDE),...(isOwned?[['talents','Zusätzliche Talente']]:[])]){const o=el('option',l);o.value=v;f.append(o);}if(![...f.options].some(o=>o.value===only))only='all';f.value=only;
@@ -215,7 +321,7 @@ function renderDecks(c){c.append(el('p','Gespeicherte Decks · Positionen wie im
 function renderSettings(c){c.append(el('p','Katalog, Synchronisierung, lokale Daten und Backups.'));const a=infoBlock('Kartenkatalog');a.append(el('p','Version '+catalog.version+' · '+byId.size+' Karten · '+catalog.language.toUpperCase()),el('p','Letzte erfolgreiche Online-Prüfung: '+date(localStorage.getItem(KEY+'.catalogChecked')||'')),el('p','Quelle: '+(localStorage.getItem(KEY+'.catalogSource')||'Noch nicht eingerichtet')),el('p','Der öffentliche Abruf erfolgt nur auf Klick. Kein automatischer Kontoexport.'));const actions=el('div',undefined,'dash-actions');for(const [label,id] of [['Katalogdatei importieren','catalogImport'],['Online-Katalog prüfen','catalogCheck'],['Katalogquelle ändern','catalogSource']]){const b=el('button',label);b.onclick=()=>$ (id).click();actions.append(b);}a.append(actions);const b=infoBlock('Speicher & Archiv');b.append(el('p',data.matches.length+' archivierte Matches · IndexedDB im Browser.'),el('p','Die Website und das Addon haben getrennte Speicher. Das Backup ist privat zu halten.'),el('p','Die Domain ist von TradingDesk getrennt.'));if(isWeb)b.append(el('p',$('siteNote').textContent));c.append(a,b);}
 // End dashboard helpers.
 
-function render(){if(!data){$('app').hidden=true;return}$('app').hidden=false;const s=data.summary;const extras=data.cards.reduce((a,c)=>a+c.talents.filter(t=>t!==0).length,0);$('metrics').hidden=tab!=='Übersicht';$('metrics').replaceChildren(stat(data.cards.length,'Karten'),stat(extras,'Zusätzliche Talente'),stat(data.decks.length,'Decks'),stat(pct(s.wins,s.losses),'Winrate gesamt'),stat(pct(s.rankedWins,s.rankedLosses),'Ranked-Winrate'),stat(s.crystals,'Kristalle'),stat(s.spam,'Spam'),stat(s.level,'Level'),stat(data.matches.length,'Archivierte Matches'));$('exportPanel').hidden=tab!=='Einstellungen';const nav=[['Übersicht','◈','Übersicht'],['Sammlung','▦','Sammlung'],['Decks','▤','Meine Decks'],['Optimierer','✧','Optimierer'],['Matches','↗','Matchanalyse'],['Missionen','◎','Missionen'],['Katalog','▥','SpamDex'],['Einstellungen','⚙','Einstellungen']];$('nav').replaceChildren(...nav.map(([t,icon,label])=>{const b=el('button',undefined,t===tab?'active':'');b.append(el('span',icon,'nav-icon'),el('span',label));if(t===tab)b.setAttribute('aria-current','page');b.onclick=()=>go(t);return b}));const c=$('content');c.replaceChildren(el('h2',nav.find(x=>x[0]===tab)?.[2]||tab));if(tab==='Übersicht'){renderOverview(c)}else if(tab==='Einstellungen'){renderSettings(c)}else if(tab==='Optimierer'){renderOptimizer(c)}else if(tab==='Sammlung'||tab==='Katalog'){renderCollection(c,tab==='Sammlung')}else if(tab==='Decks'){renderDecks(c)}else if(tab==='Matches'){const filter=el('select');[['all','Alle'],['Ranked','Ranked'],['human','Nur bestätigte menschliche Gegner'],['bot','Bots']].forEach(([v,t])=>{const o=el('option',t);o.value=v;filter.append(o)});const results=el('div'),more=el('button','Weitere 50 Matches');let limit=50;c.append(filter,el('p','Lokales Matcharchiv aus allen verfügbaren Exporten. Gesamtwinrate oben stammt separat vom Spielkonto. Unbekannte Werte bleiben offen.'),results);function fill(){const ms=data.matches.filter(m=>filter.value==='all'||filter.value===m.mode||(filter.value==='human'&&m.bot===false)||(filter.value==='bot'&&m.bot===true));const w=ms.filter(m=>m.result==='Sieg').length,l=ms.filter(m=>m.result==='Niederlage').length;results.replaceChildren(el('p',`${ms.length} Matches · ${w} Siege · ${l} Niederlagen · ${pct(w,l)}`),table(['Datum','Modus','Resultat','Züge','Mein Deck / Gegner','Schaden','Heilung','Kills'],ms.slice(0,limit).map(m=>{const dt=el('details'),sm=el('summary',m.cards.map(k=>name(k.id)).join(' · '));dt.append(sm,el('p','Gegner: '+m.opponent.map(k=>name(k.id)).join(' · ')),table(['Karte','Schaden','Heilung','Kills'],m.cards.map(k=>[name(k.id),k.damage??'–',k.heal??'–',k.kills??'–'])));return [date(m.date),m.bot===true?'Bot':m.mode,el('span',m.result,m.result==='Sieg'?'win':m.result==='Niederlage'?'loss':''),m.turns,dt,...['damage','heal','kills'].map(k=>totalMetric(m.cards,k))]})));more.hidden=ms.length<=limit;results.append(more)}more.onclick=()=>{limit+=50;fill()};filter.onchange=()=>{limit=50;fill()};fill();}else{for(const type of [...new Set(data.missions.map(m=>m.type))]){const ms=data.missions.filter(m=>m.type===type),n=ms.filter(m=>m.done).length;const block=el('div',undefined,'deck');block.append(el('h3',type+' · '+n+'/'+ms.length));const bar=el('div',undefined,'bar'),p=el('div');p.style.width=(100*n/ms.length)+'%';bar.append(p);block.append(bar,table(['Missions-ID','Fortschritt','Status','Ende'],ms.map(m=>[m.id.slice(0,8),m.progress,m.done?'Erledigt':'Offen',date(m.end)])));c.append(block)}c.append(el('p','Der Export enthält Missions-IDs, aber keine lesbaren Titel oder Zielwerte.'))}}
+function render(){if(!data){$('app').hidden=true;return}$('app').hidden=false;const s=data.summary;const extras=data.cards.reduce((a,c)=>a+c.talents.filter(t=>t!==0).length,0);$('metrics').hidden=tab!=='Übersicht';$('metrics').replaceChildren(stat(data.cards.length,'Karten'),stat(extras,'Zusätzliche Talente'),stat(data.decks.length,'Decks'),stat(pct(s.wins,s.losses),'Winrate gesamt'),stat(pct(s.rankedWins,s.rankedLosses),'Ranked-Winrate'),stat(s.crystals,'Kristalle'),stat(s.spam,'Spam'),stat(s.level,'Level'),stat(data.matches.length,'Archivierte Matches'));$('exportPanel').hidden=tab!=='Einstellungen';const nav=[['Übersicht','◈','Übersicht'],['Sammlung','▦','Sammlung'],['Decks','▤','Meine Decks'],['Optimierer','✧','Optimierer'],['Matches','↗','Matchanalyse'],['Missionen','◎','Missionen'],['Shop','◇','Shop-Berater'],['Katalog','▥','SpamDex'],['Einstellungen','⚙','Einstellungen']];$('nav').replaceChildren(...nav.map(([t,icon,label])=>{const b=el('button',undefined,t===tab?'active':'');b.append(el('span',icon,'nav-icon'),el('span',label));if(t===tab)b.setAttribute('aria-current','page');b.onclick=()=>go(t);return b}));const c=$('content');c.replaceChildren(el('h2',nav.find(x=>x[0]===tab)?.[2]||tab));if(tab==='Übersicht'){renderOverview(c)}else if(tab==='Einstellungen'){renderSettings(c)}else if(tab==='Shop'){renderShop(c)}else if(tab==='Optimierer'){renderOptimizer(c)}else if(tab==='Sammlung'||tab==='Katalog'){renderCollection(c,tab==='Sammlung')}else if(tab==='Decks'){renderDecks(c)}else if(tab==='Matches'){const filter=el('select');[['all','Alle'],['Ranked','Ranked'],['human','Nur bestätigte menschliche Gegner'],['bot','Bots']].forEach(([v,t])=>{const o=el('option',t);o.value=v;filter.append(o)});const results=el('div'),more=el('button','Weitere 50 Matches');let limit=50;c.append(filter,el('p','Lokales Matcharchiv aus allen verfügbaren Exporten. Gesamtwinrate oben stammt separat vom Spielkonto. Unbekannte Werte bleiben offen.'),results);function fill(){const ms=data.matches.filter(m=>filter.value==='all'||filter.value===m.mode||(filter.value==='human'&&m.bot===false)||(filter.value==='bot'&&m.bot===true));const w=ms.filter(m=>m.result==='Sieg').length,l=ms.filter(m=>m.result==='Niederlage').length;results.replaceChildren(el('p',`${ms.length} Matches · ${w} Siege · ${l} Niederlagen · ${pct(w,l)}`),table(['Datum','Modus','Resultat','Züge','Mein Deck / Gegner','Schaden','Heilung','Kills'],ms.slice(0,limit).map(m=>{const dt=el('details'),sm=el('summary',m.cards.map(k=>name(k.id)).join(' · '));dt.append(sm,el('p','Gegner: '+m.opponent.map(k=>name(k.id)).join(' · ')),table(['Karte','Schaden','Heilung','Kills'],m.cards.map(k=>[name(k.id),k.damage??'–',k.heal??'–',k.kills??'–'])));return [date(m.date),m.bot===true?'Bot':m.mode,el('span',m.result,m.result==='Sieg'?'win':m.result==='Niederlage'?'loss':''),m.turns,dt,...['damage','heal','kills'].map(k=>totalMetric(m.cards,k))]})));more.hidden=ms.length<=limit;results.append(more)}more.onclick=()=>{limit+=50;fill()};filter.onchange=()=>{limit=50;fill()};fill();}else{for(const type of [...new Set(data.missions.map(m=>m.type))]){const ms=data.missions.filter(m=>m.type===type),n=ms.filter(m=>m.done).length;const block=el('div',undefined,'deck');block.append(el('h3',type+' · '+n+'/'+ms.length));const bar=el('div',undefined,'bar'),p=el('div');p.style.width=(100*n/ms.length)+'%';bar.append(p);block.append(bar,table(['Missions-ID','Fortschritt','Status','Ende'],ms.map(m=>[m.id.slice(0,8),m.progress,m.done?'Erledigt':'Offen',date(m.end)])));c.append(block)}c.append(el('p','Der Export enthält Missions-IDs, aber keine lesbaren Titel oder Zielwerte.'))}}
 function download(n,content,type){const u=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')}
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const f=$('file').files[0];if(!f)return;if(f.size>50*1024*1024)throw Error('Datei zu gross (max. 50 MB).');const raw=JSON.parse((await f.text()).replace(/^\ufeff/,''));const r=await acceptExport(raw);render();$('status').textContent=`Import erfolgreich: ${data.cards.length} Karten, ${data.decks.length} Decks, ${data.matches.length} archivierte Matches (+${r.added}). Stand: ${date(data.generatedAt)}`;}catch(e){$('status').textContent='Import fehlgeschlagen: '+e.message}finally{$('file').value=''}};
 $('reset').onclick=async()=>{if(!confirm('Alle lokalen SPAM-Daten inklusive Matcharchiv unwiderruflich löschen? Vorher Archiv-Backup erstellen.'))return;try{await archiveChange(()=>null);for(const k of [KEY,KEY+'.catalog',KEY+'.catalogSource',KEY+'.catalogChecked',KEY+'.lastSync','spam.desk.v02','spam.desk.v03','spam.desk.v03.catalog'])localStorage.removeItem(k);data=null;accountFingerprint='';names={...known};setCatalog(baseCatalog);render();showLastSync();$('status').textContent='Lokale Daten gelöscht.'}catch(e){$('status').textContent='Löschen fehlgeschlagen: '+e.message}};

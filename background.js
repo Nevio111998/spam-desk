@@ -28,7 +28,7 @@ async function webSync(auto){
   });
   // Return only the explicit normalized data shape, not the original export.
   const d=saved.data;
-  return {ok:true,snapshot:{accountFingerprint:fp,data:{version:2,generatedAt:d.generatedAt,summary:d.summary,cards:d.cards,decks:d.decks,matches:d.matches.map(cleanMatch).filter(Boolean),missions:d.missions}},stamp:new Date().toISOString()};
+  return {ok:true,snapshot:{accountFingerprint:fp,data:{version:2,generatedAt:d.generatedAt,summary:d.summary,cards:d.cards,decks:d.decks,matches:d.matches.map(cleanMatch).filter(Boolean),missions:d.missions,shop:d.shop??null}},stamp:new Date().toISOString()};
  }catch(e){return {ok:false,error:String(e.message||'Unbekannter Fehler')}}
  finally{syncing=false}
 }

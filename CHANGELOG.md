@@ -1,5 +1,11 @@
 # Changelog
 
+## Desk 0.11.0 / Sync 2.1.0
+- Shop-Berater: reduzierte tägliche und halbtägige Angebote, Kosten, Status und Währungen.
+- Budget-/Reserveplanung und Einzelkauf-Screening für fehlende Karten und Talente gegen bestehende Decks.
+- Wunschliste auch ohne Shopdaten; keine Käufe oder erfundenen Preise.
+- Einmaliges Sync-Addon-Update für neue Exportfelder; Origin und Archivschema unverändert.
+
 ## Desk 0.10.0 (Sync 2.0.1 unverändert)
 - Optimierer 2.0: Kampfprofile, Elementmotor, exakte Talent-/Kartenfixierung, historische Vergleichswerte und optional kleine geglättete Ranked-Korrektur.
 - Präzisere Abklingzeit- und feste Talent-LP-Berechnung; bekannte passive Effekte, klar ausgewiesene Modellgrenzen.
