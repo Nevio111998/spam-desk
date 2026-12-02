@@ -1,5 +1,6 @@
 'use strict';
-async function captureOfficialExport(autoClick=false){
+async function captureOfficialExport(autoClick=false,deadline=Date.now()+(autoClick?45000:120000)){
+ if(!Number.isFinite(deadline)||Date.now()>=deadline)return {ok:false,code:'timeout'};
  if(location.origin!=='https://spamgame.com'||!/^\/mon-compte\/?$/.test(location.pathname))return {ok:false,code:'page'};
  const endpoint='https://api.crocodyle.fr/me/export';
  const isExport=(url,method)=>{try{return new URL(url,location.href).href===endpoint&&String(method).toUpperCase()==='GET'}catch{return false}};
@@ -14,7 +15,7 @@ async function captureOfficialExport(autoClick=false){
   function wrappedOpen(method,url,...rest){const result=origOpen.call(this,method,url,...rest);tracked.delete(this);if(isExport(url,method))tracked.add(this);return result}
   function wrappedSend(...args){if(tracked.has(this))this.addEventListener('loadend',()=>{if(this.status!==200){finish({ok:false,code:this.status||'network'});return}try{readBody(this.responseType===''||this.responseType==='text'?this.responseText:this.response)}catch{finish({ok:false,code:'format'})}},{once:true});return origSend.apply(this,args)}
   function wrappedFetch(input,init){const result=origFetch.apply(this,arguments);const url=input instanceof Request?input.url:input;const method=init?.method||(input instanceof Request?input.method:'GET');if(isExport(url,method))result.then(async r=>{if(!r.ok){finish({ok:false,code:r.status});return}try{const size=Number(r.headers.get('content-length'));if(size>50*1024*1024)throw Error('size');await readBody(await r.clone().text())}catch{finish({ok:false,code:'format'})}},()=>finish({ok:false,code:'network'}));return result}
-  timer=setTimeout(()=>finish({ok:false,code:'timeout'}),autoClick?45000:120000);
+  timer=setTimeout(()=>finish({ok:false,code:'timeout'}),Math.max(0,Math.min(autoClick?45000:120000,deadline-Date.now())));
   try{XMLHttpRequest.prototype.open=wrappedOpen;XMLHttpRequest.prototype.send=wrappedSend;window.fetch=wrappedFetch}catch{finish({ok:false,code:'setup'});return}
   if(autoClick){
    const clean=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -26,6 +27,7 @@ async function captureOfficialExport(autoClick=false){
     if(heading&&[...parent.querySelectorAll(selector)].filter(visible).length===1)return true;
    }return false});
    if(safe.length!==1){finish({ok:false,code:'button'});return}
+   if(Date.now()>=deadline){finish({ok:false,code:'timeout'});return;}
    try{safe[0].click()}catch{finish({ok:false,code:'click'})}
   }
  });

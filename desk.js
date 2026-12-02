@@ -447,7 +447,7 @@ function webSync(auto){
  controls.forEach(b=>b.disabled=true);
  $('status').textContent=auto?'Warte auf SPAM Sync Addon …':'Warte auf Addon. Danach auf der SPAM-Kontoseite Export anklicken.';
  const finish=()=>{if(!bridgePending)return;clearTimeout(bridgePending.timeout);clearTimeout(bridgePending.detect);bridgePending=null;controls.forEach(b=>b.disabled=false)};
- bridgePending={finish,detect:setTimeout(()=>{$('status').textContent='Kein Addon erkannt. SPAM Sync 2.1.0 im bisherigen Ordner installieren, neu laden und diese Seite aktualisieren.';finish()},3000),timeout:setTimeout(()=>{$('status').textContent='Zeitüberschreitung beim Kontoexport. SPAM-Kontoseite neu laden und anmelden; danach erneut synchronisieren. Bestehende Daten bleiben erhalten.';finish()},auto?65000:150000)};
+ bridgePending={finish,detect:setTimeout(()=>{$('status').textContent='Kein Addon erkannt. SPAM Sync 2.1.1 im bisherigen Ordner installieren, neu laden und diese Seite aktualisieren.';finish()},3000),timeout:setTimeout(()=>{$('status').textContent='Zeitüberschreitung beim Kontoexport. SPAM-Kontoseite neu laden und anmelden; danach erneut synchronisieren. Bestehende Daten bleiben erhalten.';finish()},auto?85000:165000)};
 }
 window.addEventListener('message',async e=>{
  if(!isWeb||e.source!==window||e.origin!==location.origin||e.data?.source!=='spam-sync-v2'||!bridgePending)return;

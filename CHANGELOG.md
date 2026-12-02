@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.13.3 / Sync 2.1.1
+- Addon-seitige Zeitbegrenzung für Tababfrage und Export, verspätete Injektion startet keinen Export.
+- Bridge-Antwort begrenzt, Website wartet etwas länger als Bridge. Keine automatischen Wiederholungen; bessere Fehlermeldungen. Speicher und Berechtigungen unverändert.
+
 ## Desk 0.13.2
 - Lazy-Loading ohne hidden/display:none; Bild bekommt vor dem Abruf eine sichtbare Layoutfläche und wird erst nach Laden eingeblendet.
 - Fallback auf kleine offizielle Illustration, automatische Einzelbildprüfung bei bereits aktivierten Bildern; kein Neuaufbau laufender Optimiererberechnungen.
