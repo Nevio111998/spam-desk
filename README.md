@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 1.4.0 (Desk 0.7.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.0 (Desk 0.8.0).
 
 ## Installation
 
@@ -31,3 +31,7 @@ Dieses Repository enthält nur Programmcode. Niemals private Kontoexporte, Match
 «Online-Katalog prüfen» akzeptiert die offizielle öffentliche index.json-URL von spamgame.com. Die URL wird lokal gespeichert; der Abruf erfolgt nur auf Klick, ohne Zugangsdaten. Keine Rückstufung des Katalogs. Nutzungsbedingungen vor Nutzung prüfen. Bei Fehlern bleibt der bisherige Katalog erhalten. Der Dateiimport bleibt möglich.
 
 Unter Actions → Tests and extension ZIP → erfolgreicher Lauf → Artifacts → SPAM-Sync steht das ZIP bereit. Es enthält keinen Kartenkatalog. Bestehenden Erweiterungsordner aktualisieren, nicht die Erweiterung löschen. Tests lokal: `node --test tests/*.test.cjs` (Node 22).
+
+## GitHub Pages
+
+Website: https://nevio111998.github.io/spam-desk/. Einmal Sync 2.0 im bestehenden Erweiterungsordner installieren und in Edge neu laden. Auf der Website synchronisieren; das Addon überträgt nach ausdrücklicher Bestätigung nur normalisierte Daten. Das vorhandene IndexedDB-Archiv des Addons wird beim Sync übernommen. Vor dem Update ein Backup anlegen. Das alte lokale Dashboard bleibt über «Lokales Addon öffnen» erreichbar. Die Website verwendet eine eigene IndexedDB und eigenen localStorage; der deutsche Katalog muss gegebenenfalls einmal importiert werden. Die Website teilt ihren Origin mit anderen GitHub-Pages-Projekten desselben Kontos: dort ausgeführter Code kann grundsätzlich auf ihren Browserspeicher zugreifen. Keine Rohdaten oder Zugangsdaten auf GitHub hochladen. Browser-/Addon-Daten können beim Löschen verloren gehen. Website-Löschung entfernt nicht das separate Addon-Archiv. GitHub Pages selbst kann den angemeldeten Export nicht auslösen; das Addon bleibt erforderlich. Änderungen an der Website werden nach Deployment sichtbar, Änderungen am Addon müssen weiterhin installiert werden.

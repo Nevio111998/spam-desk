@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0 / Desk 0.8.0
+- GitHub Pages Dashboard mit lokalem Sync-Addon und separatem Website-Speicher.
+- Bestehendes Addon-Archiv beim Sync übernehmen, Rohdaten im Addon bereinigen.
+- Datenübertragung nur nach Benutzerklick und Bestätigung; lokales Dashboard bleibt verfügbar.
+
 ## 1.4.0 / Desk 0.7.0
 - GitHub Actions: Syntaxprüfung, Regressionstests, ZIP-Artefakt.
 - Optionaler Online-Katalogcheck per Klick, Versionsprüfung und Validierung; kein Hintergrundabruf.

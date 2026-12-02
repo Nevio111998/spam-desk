@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SPAM Sync – SPAM Desk",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Startet auf Wunsch den offiziellen SPAM-Kontoexport und übernimmt ihn lokal in SPAM Desk.",
   "permissions": [
     "scripting"
@@ -14,5 +14,17 @@
   },
   "action": {
     "default_title": "SPAM Desk öffnen"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://nevio111998.github.io/spam-desk/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
 }
