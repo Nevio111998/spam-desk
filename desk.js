@@ -15,43 +15,156 @@ function talentName(id,slot){return slot===0?'Talentlos':byId.get(id)?.talents?.
 function detail(c){const d=el('details'),s=el('summary','Fähigkeiten & Talente');d.append(s);for(const a of list(c.abilities))d.append(el('p',`${a.name} · CD ${a.cooldown} · Präzision ${a.precision}% · Krit ${a.critChance}% ×${a.critMultiplier}: ${a.effect}`));for(const a of list(c.skills))d.append(el('p',`${a.name||a.title||a.id}: ${a.effect||a.description||''}`));for(const a of list(c.talents))d.append(el('p',`Talent ${a.slot}: ${a.name} — ${a.effect}`));d.append(el('p','Resistenzen: '+Object.entries(c.resistances||{}).map(([e,v])=>`${elementsDE[e]||e} ${v}%`).join(' · ')));return d;}
 let data=null,names={...known},tab='Übersicht',query='',only='all';
 function name(id){return names[id]||catalogName(id)||('Unbekannt · '+id.slice(0,8));}function pct(w,l){return w+l?((100*w/(w+l)).toFixed(1).replace('.',','))+' %':'–'}function date(s){return s?new Date(s).toLocaleString('de-CH'): '–'}function stat(v,t){const n=el('div',undefined,'metric');n.append(el('b',v),el('span',t));return n}function table(headers,rows){const wrap=el('div',undefined,'scroll'),t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(h=>tr.append(el('th',h)));head.append(tr);t.append(head);const body=el('tbody');for(const r of rows){const tr=el('tr');for(const v of r){const td=el('td');if(v instanceof Node)td.append(v);else td.textContent=String(v??'–');tr.append(td)}body.append(tr)}t.append(body);wrap.append(t);return wrap}
+
 const ELS=['fire','water','nature','earth','light','shadow'];
 const zeros=()=>Object.fromEntries(ELS.map(e=>[e,0]));
 const mean=a=>(num(a.min)+num(a.max))/2;
-const heartMap={CoeurFeu_C:'fire',CoeurEau_C:'water',CoeurNature_C:'nature',CoeurTerre_C:'earth',CoeurLumiere_C:'light',CoeurOmbre_C:'shadow'};
-function optimizerProfiles(c,owned){
- const slots=[...new Set([0,...owned.talents])];
- return slots.map(slot=>{
-  const t=list(c.talents).find(t=>t.slot===slot), gen=zeros(), start=zeros(), hit=zeros(), healHit=zeros();
-  let damage=0,heal=0,control=0,income=num(c.spamton),hp=num(c.hp),res=Object.values(c.resistances||{}),effHp=hp/Math.max(.25,1-(res.length?res.reduce((a,b)=>a+b,0)/res.length:0)/100),vamp=0,aoe=0;
-  const skills=list(c.skills);const skillIds=skills.map(s=>s.id); if(t?.grantsSkill)skillIds.push(t.grantsSkill);
-  for(const id of skillIds){if(heartMap[id])gen[heartMap[id]]+=1;if(id==='Spamland_C')income+=4;if(id==='Primitive heal_C')heal+=hp*.04;if(id==='Aoe_C')aoe=.2;if(id==='Aoe_R')aoe=.4;if(id==='Aoe_E')aoe=.8;if(id==='Life Steal_E')vamp=.75;if(id==='Life Steal_R')vamp=.5;if(id==='Taunt_R')control+=.4;if(id==='Tenacite_C')effHp+=80;}
-  if(t?.id==='Resilience'||/Resilienz/i.test(t?.name||''))effHp*=1.13;
-  for(const a of list(t?.actions))if(a.effect==='AddAllPlayerAttack'&&ELS.includes(a.element))start[a.element]+=mean(a);
-  const abilities=list(c.abilities), scale=Math.max(1,abilities.reduce((s,a)=>s+1/Math.max(1,num(a.cooldown)),0));
-  for(const a of abilities){const rate=(1/Math.max(1,num(a.cooldown)))/scale, p=num(a.precision)/100, crit=1+num(a.critChance)/100*(Math.max(1,num(a.critMultiplier))-1), choice=/\bWahl\b|\bChoice\b/i.test(a.effect), acts=list(a.actions), branches=choice?[...new Set(acts.filter(x=>x.chain>0).map(x=>x.chain))]:[], branchFactor=x=>choice&&x.chain>0?1/Math.max(1,branches.length):1;
-   for(const x of acts){const q=rate*p*branchFactor(x), v=mean(x), all=/auf alle gegnerischen Karten|all enemy cards/i.test(a.effect)||x.effect==='DamageAll', n=all?4:1+aoe*1.5;
-    if(x.kind==='damage'&&x.effect!=='DamageCasterSpamton'){damage+=v*q*crit*n;if(ELS.includes(x.element))hit[x.element]+=q*crit*n;}
-    if(x.kind==='heal'){const k=x.effect==='healAllPlayerCard'?4:1;heal+=v*q*crit*k;if(ELS.includes(x.element))healHit[x.element]+=q*crit*k;}
-    if(x.effect==='AddAllPlayerAttack'&&ELS.includes(x.element))gen[x.element]+=v*q;
-    if(x.effect==='AddAllPlayerAttackRandomTeam')for(const e of ELS)gen[e]+=v*q/6;
-    if(x.effect==='AddSpamtonGenerationCaster')income+=v*q*3;
-   }
-   if(/Einfrieren|Ewigkeit|Provokation|Freeze|Taunt|Eternity/i.test(a.effect))control+=rate*p;
-   if(/Vampirismus|Vampirism/i.test(a.effect))vamp=Math.max(vamp,.5);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MODE_WEIGHTS={balanced:[1,.65,.60,.65,.60,.70],aggressive:[1.65,.20,.25,.30,.55,.80],defensive:[.45,1.35,1.40,.35,.65,.35],economy:[0,0,0,1,0,0],synergy:[.55,.40,.35,.30,.35,1.75]};
+const MODEL_TURNS=8,MISSION_TURNS=12;
+const heartMap={Feu:'fire',Eau:'water',Nature:'nature',Terre:'earth',Lumiere:'light',Ombre:'shadow'};
+function profileV2(c,slot,skillsById){
+ const t=list(c.talents).find(t=>t.slot===slot),hp0=Math.max(0,num(c.hp));let hp=hp0;
+ const gen=zeros(),start=zeros(),damageE=zeros(),splashE=zeros(),healE=zeros(),res=Object.fromEntries(ELS.map(e=>[e,num(c.resistances?.[e])]));
+ let damage=0,splashBase=0,heal=0,control=0,income=num(c.spamton),incomeGrowth=0,vamp=0,aoe=0,teamAmp=0,heartRes=0,lifeGrow=0,revive=0,unknown=0,risks=0,selfCost=0;
+ const notes=[],skillList=[...list(c.skills)],talentActs=list(t?.actions);
+ if(t?.grantsSkill&&!skillList.some(s=>s.id===t.grantsSkill)){const skill=skillsById.get(t.grantsSkill);if(skill)skillList.push(skill);else{unknown++;notes.push('Talent-Passiv nicht im Katalog auflösbar');}}
+ const isConditional=/(solange|wenn |sobald|stirbt|unter |echo|zu Beginn von Zug|jede[sr]? Mal|verwandelt)/i.test(t?.effect||'');
+ for(const a of talentActs){
+  const v=mean(a);
+  if(a.effect==='AddCardHPMax'&&!isConditional)hp+=v;
+  else if(a.effect==='AddAllPlayerAttack'&&!isConditional){for(const e of ELS)if(a.element==null||a.element===e)start[e]+=v;}
+  else if(a.effect==='AddCardResistance'&&t?.id==='Resilience'&&ELS.includes(a.element)){res[a.element]+=v*.5;notes.push('Resilienz: halbe Kampfzeit unter 50% LP angenommen');}
+  else if(a.effect==='AddCardResistance'&&!isConditional&&ELS.includes(a.element))res[a.element]+=v;
+  else if(!t?.grantsSkill){unknown++;}
+ }
+ if(t&&isConditional&&t.id!=='Resilience')notes.push('Bedingtes Talent: nicht vollständig modelliert');
+ hp=Math.max(1,hp);
+ for(const s of skillList){
+  const id=String(s.id||''),v=num(s.value),heart=/^Coeur(Feu|Eau|Nature|Terre|Lumiere|Ombre)_[A-Z]$/.exec(id);
+  if(heart)gen[heartMap[heart[1]]]+=v;
+  else if(/^Spamland_/.test(id))income+=v;
+  else if(/^Primitive heal_/.test(id))heal+=hp*v/100;
+  else if(/^Life Steal_/.test(id))vamp=Math.max(vamp,v/100);
+  else if(/^Aoe_/.test(id))aoe=Math.max(aoe,v/100);
+  else if(/^Berserk_/.test(id))teamAmp+=v/100;
+  else if(/^CoeurResistance_/.test(id))heartRes+=v;
+  else if(/^CoeurVital_/.test(id))lifeGrow+=v;
+  else if(/^Phoenix_/.test(id))revive=Math.max(revive,v/100);
+  else if(/^Taunt_/.test(id))control+=.35;
+  else if(/^Frozen_/.test(id))control+=v/100;
+  else if(/^ContreCoup_/.test(id)){selfCost+=v/100;risks++;}
+  else {unknown++;if(/PunchingBag|Mystere|Cimetiere|Vengeur|Reset|Revenge|Mimetisme/i.test(id))notes.push((s.name||id)+': situationsabhängig');}
+ }
+ const rates=(a,h)=>{const cd=Math.max(1,num(a.cooldown)),uses=num(a.uses),n=Math.floor(h/cd);return (uses>0?Math.min(n,uses):n)/h;};
+ const farm=zeros();for(const e of ELS)farm[e]=start[e]+gen[e]*MISSION_TURNS;
+ for(const a of list(c.abilities)){
+  const cd=Math.max(1,num(a.cooldown)),p=clamp(num(a.precision)/100,0,1),crit=1+clamp(num(a.critChance)/100,0,1)*(Math.max(1,num(a.critMultiplier))-1),text=String(a.effect||''),acts=list(a.actions),choice=/\bWahl\b|\bChoice\b|\bChoix\b/i.test(text);
+  const branches=choice?[...new Set(acts.map(x=>x.chain).filter(v=>Number.isInteger(v)&&v>0))]:[];
+  const cost=/\[Kosten|Kosten\s+\d|\[Cost|Coût/i.test(text),r=rates(a,MODEL_TURNS)*p,mr=rates(a,MISSION_TURNS)*p;
+  if(cost){unknown++;notes.push((a.name||'Fähigkeit')+': Kosten nicht modelliert, aus Schätzung ausgeschlossen');continue;}
+  if(choice||num(a.cooldownResetChance)>0||/Echo|zufällige Karte|transformiert|verwandelt/i.test(text)){unknown++;if(choice)notes.push((a.name||'Fähigkeit')+': Wahlzweige gemittelt');}
+  for(const x of acts){
+   const v=mean(x),factor=branches.length&&x.chain>0?1/branches.length:1,q=r*factor,mq=mr*factor,e=x.element;
+   const plainDamage=x.effect==='damage'||x.effect==='DamageAll',all=x.effect==='DamageAll'||/auf alle gegnerischen Karten|all enemy cards/i.test(text);
+   if(x.kind==='damage'&&plainDamage&&!x.percent){
+    const n=all?4:1;const value=Math.max(0,v*q*crit*n);
+    damage+=value;if(!all)splashBase+=value;if(ELS.includes(e)){damageE[e]+=value;if(!all)splashE[e]+=value;}
+   }else if(x.kind==='heal'&&['healTarget','healCaster','healCasterWithoutElement','healAllPlayerCard','healPVmaxTarget'].includes(x.effect)){
+    const value=Math.max(0,(x.percent?hp*v/100:v)*q*crit*(x.effect==='healAllPlayerCard'?4:1));heal+=value;if(ELS.includes(e))healE[e]+=value;
+   }else if(x.effect==='AddAllPlayerAttack'||x.effect==='AddAllPlayerAttackRandomTeam'){
+    for(const k of ELS){const weight=x.effect==='AddAllPlayerAttackRandomTeam'?1/6:e==null||e===k?1:0;gen[k]+=v*q*weight;farm[k]+=v*mq*weight;}
+   }else if(x.effect==='AddSpamtonGenerationCaster'){incomeGrowth+=v*q;}
+   else if(x.effect==='AddCooldown'||x.effect==='AddOppCardMiss'||x.effect==='AddOppCardResistance'){control+=Math.abs(v)*q/(x.effect==='AddCooldown'?1:20);}
+   else if(x.effect==='DamageCasterHP'||x.effect==='DamageCasterSpamton'||x.effect==='AddCardHPMax'&&v<0){risks++;notes.push((a.name||'Fähigkeit')+': Selbstkosten');}
+   else if(x.effect!=='_NULL'){unknown++;}
   }
-  heal+=damage*vamp;
-  // Separate targeted farming estimate, assumes one action per card per own turn, no death or Tox purchases.
-  const farm=zeros();for(const e of ELS){const turns=12, ready=abilities.map(()=>0);let total=start[e]+gen[e]*0;for(let turn=0;turn<turns;turn++){let best=-1,bestValue=0,bestRate=0;for(let i=0;i<abilities.length;i++){const a=abilities[i];if(ready[i]>turn)continue;const acts=list(a.actions);let v=acts.reduce((s,x)=>s+(x.effect==='AddAllPlayerAttack'&&x.element===e?mean(x):x.effect==='AddAllPlayerAttackRandomTeam'?mean(x)/6:0),0)*num(a.precision)/100;const vr=v/Math.max(1,num(a.cooldown));if(v>0&&(vr>bestRate||vr===bestRate&&v>bestValue)){best=i;bestValue=v;bestRate=vr;}}if(best>=0){total+=bestValue;ready[best]=turn+Math.max(1,num(abilities[best].cooldown));}if(skillIds.some(id=>heartMap[id]===e))total+=1;}farm[e]=total;}
-  return {id:c.id,slot,hp,effHp,damage,heal,control,income,gen,start,hit,healHit,farm};
- });
+  if(/Einfrieren|Provokation|Freeze|Taunt/i.test(text))control+=r*.6;
+  if(/Vampirismus|Vampirism/i.test(text)&&!vamp)notes.push((a.name||'Fähigkeit')+': angriffsspezifischer Vampirismus nicht im Grundwert');
+ }
+ // Average adjacency exposure across four occupied slots: 1.5 neighbours.
+ // This is a potential, not a guaranteed target count; explicit all-target attacks are not amplified again.
+ const directDamage=damage;const aoePotential=aoe*1.5;
+ // Separate direct output from potential splash; use a conservative half-realisation assumption.
+ damage+=splashBase*aoePotential*.5;for(const e of ELS)damageE[e]+=splashE[e]*aoePotential*.5;
+ heal+=directDamage*vamp;const avgIncome=income+incomeGrowth*(MODEL_TURNS-1)/2;
+ const effHp=ELS.reduce((s,e)=>s+hp*(1+revive)/Math.max(.10,1-clamp(res[e],-100,90)/100),0)/ELS.length+lifeGrow*MODEL_TURNS/2;
+ return {id:c.id,slot,hp,baseHp:hp0,effHp,res,damage,heal,control,income:avgIncome,gen,start,farm,damageE,healE,teamAmp,heartRes,unknown,risks,selfCost,notes:[...new Set(notes)],aoe,vamp};
 }
-function rankDecks(mode){const pool=data.cards.filter(k=>byId.has(k.id)).map(k=>optimizerProfiles(byId.get(k.id),k));const results=[];let combinations=0,variants=0;const modeElement=ELS.includes(mode);function score(p){let damage=0,heal=0,effHp=0,income=0,control=0,synergy=0,farm=0;const g=zeros(),st=zeros(),h=zeros(),hh=zeros();for(const x of p){damage+=x.damage;heal+=x.heal;effHp+=x.effHp;income+=x.income;control+=x.control;if(modeElement)farm+=x.farm[mode];for(const e of ELS){g[e]+=x.gen[e];st[e]+=x.start[e];h[e]+=x.hit[e];hh[e]+=x.healHit[e];}}for(const e of ELS)synergy+=(g[e]*5+st[e])*(h[e]+.5*hh[e]);const base=damage+heal*.5+effHp/100+income*1.3+control*6+synergy;return {p:[...p],score:modeElement?farm:mode==='economy'?income:base,base,damage,heal,effHp,income,control,synergy,farm};}
- function visit(indices,at,p,best){if(at===4){variants++;const r=score(p);if(!best.r||r.score>best.r.score||r.score===best.r.score&&r.base>best.r.base)best.r=r;return;}for(const x of pool[indices[at]]){p.push(x);visit(indices,at+1,p,best);p.pop();}}
- for(let a=0;a<pool.length-3;a++)for(let b=a+1;b<pool.length-2;b++)for(let c=b+1;c<pool.length-1;c++)for(let d=c+1;d<pool.length;d++){combinations++;const best={};visit([a,b,c,d],0,[],best);results.push(best.r);}
- results.sort((a,b)=>b.score-a.score||b.base-a.base);return {results:results.slice(0,10),combinations,variants};}
-function renderOptimizer(c){const controls=el('div',undefined,'row'),mode=el('select'),go=el('button','Decks berechnen','primary'),out=el('div');for(const [k,v] of [['balanced','Kampf – ausgewogen (experimentell)'],...ELS.map(e=>[e,'Mission: '+elementsDE[e]]),['economy','Spamton-Einkommen (Schätzung)']]){const o=el('option',v);o.value=k;mode.append(o);}controls.append(mode,go);c.append(el('p','Nur eigene Karten und bereits freigeschaltete Talente. Vier verschiedene Karten; keine Aussage zur tatsächlichen Winrate.'),controls,out);go.onclick=()=>{try{const n=data.cards.filter(k=>byId.has(k.id)).length;if(n>45){out.replaceChildren(el('p','Diese lokale Beta ist auf 45 erkannte Karten begrenzt. Grössere Sammlungen benötigen einen schnelleren Suchalgorithmus.'));return;}const r=rankDecks(mode.value);out.replaceChildren(el('p',`${r.combinations.toLocaleString('de-CH')} Deckkombinationen · ${r.variants.toLocaleString('de-CH')} Talentvarianten · Top ${r.results.length}`));const fmt=x=>x.toFixed(1);out.append(table(['Rang','Karten & Talente',ELS.includes(mode.value)?'Bonus / 12 Züge (Modell)':mode.value==='economy'?'Spamtons / Zug (Modell)':'Modellpunkte','Basis-LP','Synergie','Schaden / Zug','Heilung / Zug'],r.results.map((v,i)=>{const box=el('div');v.p.forEach(x=>box.append(el('div',name(x.id)+' · '+talentName(x.id,x.slot))));return [i+1,box,fmt(v.score),v.p.reduce((s,x)=>s+x.hp,0),fmt(v.synergy),fmt(v.damage),fmt(v.heal)]})));}catch(e){out.replaceChildren(el('p','Berechnung fehlgeschlagen: '+e.message));}};const explain=el('details');explain.append(el('summary','Modellannahmen und Grenzen'),el('p','Kampfwert = modellierter Schaden/Zug + 0,5 × Heilung/Zug + effektive LP / 100 + 1,3 × Einkommen + 6 × Kontrollwert + Elementsynergie. Elementsynergie nutzt passende Schadens-/Heiltreffer und Elementproduktion über fünf Züge. Gewichte sind bewusst heuristisch.'),el('p','Abklingzeiten, Trefferchance, Kritmultiplikator, ausgewählte passive Effekte und Flächen-/Mehrfachtreffer werden näherungsweise berücksichtigt. Wahlfähigkeiten werden gemittelt. Für Missionsboni werden 12 eigene Züge mit einer Aktion je Karte, bekannten Startboni, Herz-Passiven und zufälligen Boni (gleichverteilt über sechs Elemente) modelliert. Keine Modellierung von Boxsack, Tox-Käufen, Echo, Kampfende, Gegnerreaktionen, exakten Zielpositionen, allen Talenten oder dynamischen Spezialeffekten. Spamton-Modell berücksichtigt Spamland und angenäherte Erzeugungssteigerung, nicht die tatsächlichen Ausgaben.'),el('p','Dies ist ein Screening, keine vollständige Kampfsimulation. Die tatsächliche Missionserfüllung und Rangfolge müssen im Spiel überprüft werden. Die Zahlen sind keine Winrate und keine garantierten Spielwerte.'));c.append(explain);}
-
+function deckKeyV2(cards){return cards.map(k=>k.id+':'+(k.slot??k.talent??0)).sort().join('|');}
+function historyV2(matches){const map=new Map();for(const m of matches){if(m.mode!=='Ranked'||m.bot===true||m.cards.length!==4||new Set(m.cards.map(k=>k.id)).size!==4||!['Sieg','Niederlage'].includes(m.result))continue;const key=deckKeyV2(m.cards),v=map.get(key)||{w:0,l:0};v[m.result==='Sieg'?'w':'l']++;map.set(key,v);}return map;}
+function scoreDeckV2(p,mode,history,withHistory=false){
+ let hp=0,effHp=0,damage=0,heal=0,income=0,control=0,teamAmp=0,heartRes=0,unknown=0,risks=0,farm=0,penalty=0;const g=zeros(),st=zeros(),d=zeros(),h=zeros(),synergyE=zeros(),def=zeros();
+ for(const x of p){hp+=x.hp;effHp+=x.effHp;damage+=x.damage;heal+=x.heal;income+=x.income;control+=x.control;teamAmp+=x.teamAmp;heartRes+=x.heartRes;unknown+=x.unknown;risks+=x.risks;penalty+=x.damage*x.selfCost;if(ELS.includes(mode))farm+=x.farm[mode];for(const e of ELS){g[e]+=x.gen[e];st[e]+=x.start[e];d[e]+=x.damageE[e];h[e]+=x.healE[e];def[e]+=x.hp/Math.max(.10,1-clamp(x.res[e],-100,90)/100);}}
+ for(const e of ELS){const points=Math.max(0,st[e]+g[e]*(MODEL_TURNS-1)/2);synergyE[e]=.10*points*(d[e]+.5*h[e]);}
+ const sy=Object.values(synergyE).reduce((a,b)=>a+b,0),amp=(damage+.5*heal)*teamAmp;
+ // Do not stack unverified team-resistance interactions into the HP estimate; show heartRes separately.
+ const metrics=[Math.max(0,damage-penalty),heal,effHp/30,income*2,control*12,sy+amp];
+ const weights=MODE_WEIGHTS[mode]||MODE_WEIGHTS.balanced;let base=ELS.includes(mode)?farm:mode==='economy'?income:metrics.reduce((s,v,i)=>s+v*weights[i],0);
+ const hist=history.get(deckKeyV2(p))||{w:0,l:0},n=hist.w+hist.l,posterior=(hist.w+5)/(n+10);
+ // 10 prior matches at 50%; maximum influence 5% and only on combat scores.
+ const adjustment=withHistory&&!ELS.includes(mode)&&mode!=='economy'?clamp((posterior-.5)*.10,-.05,.05):0;
+ return {p:[...p],score:base*(1+adjustment),base,hp,effHp,damage,heal,income,control,synergy:sy+amp,synergyE,g,st,d,h,def,heartRes,teamAmp,unknown,risks,farm,hist,n,posterior,adjustment};
+}
+function buildPoolV2(cards,by,locks){const skills=new Map();for(const c of by.values())for(const s of list(c.skills))if(s.id)skills.set(s.id,s);
+ const locked=new Map(locks.map(l=>[l.id,l.slot]));if(locked.size!==locks.length)throw Error('Eine Karte darf nur einmal fixiert werden.');
+ const pool=[];for(const k of cards){const c=by.get(k.id);if(!c)continue;const allowed=[...new Set([0,...list(k.talents)])].filter(s=>s===0||list(c.talents).some(t=>t.slot===s));const lock=locked.get(k.id);const slots=lock===undefined||lock===-1?allowed:allowed.filter(s=>s===lock);if(locked.has(k.id)&&!slots.length)throw Error('Fixiertes Talent ist nicht freigeschaltet.');pool.push({id:k.id,locked:locked.has(k.id),profiles:slots.map(s=>profileV2(c,s,skills))});}
+ if([...locked.keys()].some(id=>!pool.some(k=>k.id===id)))throw Error('Fixierte Karte nicht im Katalog oder nicht im Besitz.');return pool;}
+async function rankDecksV2(mode,locks,withHistory,onProgress=()=>{}){
+ const snapshot=data,fullPool=buildPoolV2(snapshot.cards,byId,[]),pool=buildPoolV2(snapshot.cards,byId,locks),fixed=pool.filter(k=>k.locked),free=pool.filter(k=>!k.locked),hist=historyV2(snapshot.matches),results=[];let combinations=0,variants=0;
+ if(fixed.length>4||pool.length<4)throw Error('Mindestens vier verschiedene erkannte Karten erforderlich.');
+ // Count exact talent-variant workload before starting. No silent truncation or restricted search.
+ const needed=4-fixed.length,dp=Array(needed+1).fill(0);dp[0]=1;for(const k of free)for(let i=needed;i>0;i--)dp[i]+=dp[i-1]*k.profiles.length;
+ const total=dp[needed]*fixed.reduce((v,k)=>v*k.profiles.length,1);
+ if(total>2000000)throw Error('Mehr als 2 Mio. Talentvarianten. Bitte weitere Karten fixieren, um die exakte Suche einzugrenzen.');
+ function visit(items,at,p,best){if(at===4){variants++;const r=scoreDeckV2(p,mode,hist,withHistory);if(!best.r||r.score>best.r.score)best.r=r;return;}for(const x of items[at].profiles){p.push(x);visit(items,at+1,p,best);p.pop();}}
+ async function enumerate(at,chosen){if(chosen.length===needed){combinations++;const best={};visit([...fixed,...chosen],0,[],best);if(best.r){results.push(best.r);results.sort((a,b)=>b.score-a.score);if(results.length>10)results.pop();}if(combinations%350===0){onProgress(variants,total);await new Promise(r=>setTimeout(r,0));}return;}
+  for(let i=at;i<=free.length-(needed-chosen.length);i++){chosen.push(free[i]);await enumerate(i+1,chosen);chosen.pop();}}
+ await enumerate(0,[]);onProgress(variants,total);
+ const allProfiles=pool.flatMap(k=>k.profiles);
+ const baseline=snapshot.decks.map(deck=>{const p=deck.cards.map(k=>allProfiles.find(x=>x.id===k.id&&x.slot===k.talent)); // Resolve locked-out talent variants independently for a fair comparison.
+ if(deck.cards.length!==4||new Set(deck.cards.map(k=>k.id)).size!==4)return {name:deck.name,r:null};
+ const full=deck.cards.map((k,i)=>p[i]||fullPool.find(x=>x.id===k.id)?.profiles.find(x=>x.slot===k.talent));
+ return {name:deck.name,r:full.every(Boolean)?scoreDeckV2(full,mode,hist,withHistory):null};});
+ return {results,combinations,variants,baseline};
+}
+function fmtV2(n){return Number.isFinite(n)?n.toFixed(1).replace('.',','):'–';}
+function optimizerExplain(r){const lines=[],strong=ELS.slice().sort((a,b)=>r.synergyE[b]-r.synergyE[a]),weak=ELS.slice().sort((a,b)=>r.def[a]-r.def[b]),attack=ELS.slice().sort((a,b)=>r.d[b]-r.d[a]);
+ if(r.synergyE[strong[0]]>0)lines.push('Elementmotor: '+elementsDE[strong[0]]+' verbindet durchschnittlich '+fmtV2(r.g[strong[0]])+' Bonus/Zug mit '+fmtV2(r.d[strong[0]])+' Grundschaden/Zug.');else lines.push('Kein klarer gemeinsamer Elementmotor im Modell.');
+ if(r.d[attack[0]]>0)lines.push('Hauptschaden: '+elementsDE[attack[0]]+'. '+(r.d[attack[0]]/Math.max(1,r.damage)>.7?'Starke Konzentration; gegnerische Resistenz kann problematisch sein.':'Mehrere Schadensquellen können Flexibilität bringen.'));
+ lines.push('Relativ schwächste Basisresistenz im Deck: '+elementsDE[weak[0]]+' (vereinfachter Vergleich, kein Gegnerprofil).');
+ if(r.heal<r.damage*.2)lines.push('Wenig modellierte Heilung im Verhältnis zum Schaden.');
+ if(r.heartRes>0)lines.push('Resistenzherz: '+fmtV2(r.heartRes)+' zusätzliche Teamresistenz pro Zug laut Katalog; nicht in Grund-LP eingerechnet.');
+ if(r.unknown)lines.push(r.unknown+' nicht vollständig modellierte Effekte. Spezialfähigkeiten können die Rangfolge verändern.');
+ if(r.risks)lines.push('Selbstkosten oder Rückstoss erkannt: im Spiel besonders beachten.');
+ lines.push('Tox-Ideen (nur bei Angebot): '+(r.g[strong[0]]>0?elementsDE[strong[0]]+'-Herz für Elementmotor; ':'passendes Elementherz für Hauptschaden; ')+(r.heal<r.damage*.2?'Heilungs-/Schutz-Tox für Haltbarkeit.':'Vampirismus oder Schutz für gefährdete Karten.'));return lines;}
+function renderOptimizer(c){
+ c.append(el('p','Optimierer 2.0 · 4 verschiedene eigene Karten · nur freigeschaltete Talente. Modellwerte, keine garantierte Winrate.'));
+ const controls=el('div',undefined,'row optimizer-toolbar'),mode=el('select'),run=el('button','Decks berechnen','primary'),out=el('div'),histLabel=el('label',undefined,'history-toggle'),hist=el('input');hist.type='checkbox';histLabel.append(hist,el('span','Ranked-Historie gering gewichten (optional)'));
+ for(const [k,v] of [['balanced','Ausgewogen'],['aggressive','Aggressiv'],['defensive','Defensiv'],['economy','Economy – Spamtons'],['synergy','Elementsynergie'],...ELS.map(e=>[e,'Mission: '+elementsDE[e]])]){const o=el('option',v);o.value=k;mode.append(o);}
+ mode.setAttribute('aria-label','Optimierungsmodus');controls.append(mode,run,histLabel);c.append(controls);
+ const lockPanel=el('details',undefined,'optimizer-locks');lockPanel.append(el('summary','Individuell: bis zu vier Karten und Talente fixieren'));
+ const locks=el('div',undefined,'lock-grid'),rows=[],owned=data.cards.filter(k=>byId.has(k.id)).sort((a,b)=>name(a.id).localeCompare(name(b.id),'de'));
+ for(let i=0;i<4;i++){const row=el('div',undefined,'lock-row'),card=el('select'),talent=el('select');card.setAttribute('aria-label','Fixierte Karte '+(i+1));talent.setAttribute('aria-label','Fixiertes Talent '+(i+1));const any=el('option','Keine Fixierung');any.value='';card.append(any);for(const k of owned){const o=el('option',name(k.id));o.value=k.id;card.append(o);}
+ function update(){talent.replaceChildren();const any=el('option','Talent frei optimieren');any.value='-1';talent.append(any);const k=owned.find(k=>k.id===card.value);if(k)for(const s of [...new Set([0,...k.talents])]){const o=el('option',talentName(k.id,s));o.value=String(s);talent.append(o);}talent.disabled=!k;}
+ card.onchange=update;update();row.append(card,talent);locks.append(row);rows.push({card,talent});}
+ lockPanel.append(locks,el('p','Individuell lässt sich mit jedem Modus kombinieren. Talentlos oder ein bestimmtes freigeschaltetes Talent wählen.'));c.append(lockPanel,out);
+ const explain=el('details',undefined,'optimizer-method');explain.append(el('summary','Modell, Gewichte und Datenquellen'),el('p','Grundschaden und Heilung: Mittelwert der Katalogwerte × Trefferchance × erwarteter Kritfaktor × verfügbare Aktivierungen in 8 eigenen Zügen. Alle verfügbaren Fähigkeiten werden unabhängig gezählt; begrenzte Nutzungen berücksichtigt. Elementbonus separat: 10 % pro Punkt, durchschnittlicher Aufbau über 8 Züge. 12 Züge für Elementmissionen. Keine Gegneraktionen, Kostenfähigkeiten ausgeschlossen, keine exakte Wahl- oder Echo-Simulation.'),el('p','Kampfscore gewichtet Grundschaden abzüglich modelliertem Rückstoss, Heilung, effektive LP/30, Einkommen×2, Kontrolle×12 und Element-/Team-Synergie. Modusgewichte (in dieser Reihenfolge): '+Object.entries(MODE_WEIGHTS).map(([m,w])=>m+': '+w.join('/')).join(' · ')+'. Economy bewertet durchschnittliche Spamtons ohne Rundeneinkommen, Mission den erzeugten Bonus. Gewichte sind heuristisch, nicht trainiert.'),el('p','Positionen: widerstandsfähige Karten können als Schutz gegen benachbarte AoE-Treffer innen stehen. Keine automatische Ziel- oder Positionswertung. Tox-Angebote und Käufe werden nicht simuliert; Hinweise sind bedingte Ideen. Historie: exakte Karten-/Talentkombination, nur Ranked ohne bestätigte Bots, Beta(5,5)-Glättung; bei Aktivierung maximal ±5 % Einfluss.'),el('p','Katalog '+catalog.version+' · Mechanik-Hinweise aus öffentlichen Drittanbieter-Guides (MetaBot, Spielclient v1.28.1; nicht offiziell bestätigt für alle aktuellen Patchregeln). Offizielle Patchnotes und Spieltests bleiben massgeblich.'));c.append(explain);
+ run.onclick=async()=>{run.disabled=true;mode.disabled=true;hist.disabled=true;rows.forEach(r=>{r.card.disabled=true;r.talent.disabled=true});out.replaceChildren(el('p','Berechnung läuft …','notice'));
+ const selected=mode.value,withHistory=hist.checked;
+ try{const r=await rankDecksV2(selected,rows.filter(x=>x.card.value).map(x=>({id:x.card.value,slot:Number(x.talent.value)})),withHistory,(n,total)=>{out.replaceChildren(el('p','Berechnet: '+n.toLocaleString('de-CH')+' / '+total.toLocaleString('de-CH')+' Talentvarianten','notice'))});
+ out.replaceChildren(el('p',r.combinations.toLocaleString('de-CH')+' Deckkombinationen · '+r.variants.toLocaleString('de-CH')+' Talentvarianten · Top '+r.results.length));
+ const b=el('section',undefined,'dash-block');b.append(el('h3','Vergleich mit deinen gespeicherten Decks'),table(['Deck','Modellwert','Ranked S/N','Winrate'],r.baseline.map(x=>[x.name||'Deck',x.r?fmtV2(x.r.score):'Nicht bewertbar',x.r?x.r.hist.w+' / '+x.r.hist.l:'–',x.r?pct(x.r.hist.w,x.r.hist.l):'–'])));out.append(b);
+ const resultList=el('div',undefined,'optimizer-results');r.results.forEach((v,i)=>{const box=el('article',undefined,'dash-block opt-result'),head=el('div',undefined,'opt-heading');head.append(el('h3','#'+(i+1)+' · '+v.p.map(x=>name(x.id)).join(' / ')),el('strong',fmtV2(v.score),'opt-score'));box.append(head);
+ const slots=el('div',undefined,'deck-slots');const sorted=[...v.p].sort((a,b)=>b.effHp-a.effHp);const order=[sorted[2],sorted[0],sorted[1],sorted[3]];for(const [j,x] of order.entries()){const slot=el('div',undefined,'deck-slot');accent(slot,x.id);slot.append(el('small','POSITION '+(j+1)+' · Vorschlag'),marked(x),el('h4',name(x.id)),el('p',talentName(x.id,x.slot)),el('p',fmtV2(x.damage)+' Schaden · '+fmtV2(x.heal)+' Heilung'));slots.append(slot);}box.append(slots,el('p','Positionen sind ein defensiver Vorschlag, kein Bestandteil des Scores.'));
+ const metric=el('div',undefined,'opt-metrics');for(const [label,value] of [['LP inkl. feste Talente',v.hp],['Effektive LP (Modell)',v.effHp],['Grundschaden/Zug',v.damage],['Heilung/Zug',v.heal],['Spamtons/Zug',v.income],['Synergie',v.synergy],...(ELS.includes(selected)?[['Elementbonus/12 Züge',v.farm]]:[])]){const m=el('div',undefined,'metric');m.append(el('b',fmtV2(value)),el('span',label));metric.append(m);}box.append(metric);
+ box.append(el('p','Eigene Ranked-Historie: '+v.hist.w+' S / '+v.hist.l+' N · '+pct(v.hist.w,v.hist.l)+' · '+(v.n<10?'kleine Stichprobe':'weiterhin keine prognostizierte Winrate')+(withHistory?' · Scorekorrektur '+fmtV2(v.adjustment*100)+' %':'')));
+ const details=el('details');details.append(el('summary','Stärken, Risiken, Tox und Talentdetails'));const ul=el('ul');for(const t of optimizerExplain(v))ul.append(el('li',t));details.append(ul,table(['Element','Bonus/Zug','Startbonus','Grundschaden','Synergie'],ELS.map(e=>[elementsDE[e],fmtV2(v.g[e]),fmtV2(v.st[e]),fmtV2(v.d[e]),fmtV2(v.synergyE[e])])));
+ for(const x of v.p){const t=byId.get(x.id)?.talents?.find(t=>t.slot===x.slot);if(t||x.notes.length)details.append(el('p',name(x.id)+' · '+talentName(x.id,x.slot)+': '+(t?.effect||'')+(x.notes.length?' · '+x.notes.join('; '):'')));}box.append(details);resultList.append(box);});out.append(resultList);
+ }catch(e){out.replaceChildren(el('p','Berechnung fehlgeschlagen: '+e.message,'notice'));}
+ finally{run.disabled=false;mode.disabled=false;hist.disabled=false;rows.forEach(x=>{x.card.disabled=false;x.talent.disabled=!x.card.value});}
+ };
+}
 
 // Dashboard helpers: purely descriptive statistics, no modelled win probabilities.
 function dashboardCounts(d,ids){const owned=new Set(d.cards.map(c=>c.id)),recognized=[...owned].filter(id=>ids.has(id)).length,total=ids.size;const wins=d.matches.filter(m=>m.result==='Sieg').length,losses=d.matches.filter(m=>m.result==='Niederlage').length;return {owned:owned.size,recognized,total,missing:total?total-recognized:null,coverage:total?recognized/total:null,wins,losses,draws:d.matches.filter(m=>m.result==='Unentschieden').length,open:d.missions.filter(m=>!m.done).length};}
@@ -99,7 +212,7 @@ function renderDecks(c){c.append(el('p','Gespeicherte Decks · Positionen wie im
  for(const deck of data.decks){const block=el('article',undefined,'deck'),slots=el('div',undefined,'deck-slots');block.append(el('h3',deck.name||'Deck'));for(const [i,k] of deck.cards.entries()){const x=byId.get(k.id),slot=el('div',undefined,'deck-slot');accent(slot,k.id);slot.append(el('small','POSITION '+(i+1)),el('div'),marked(k),el('h4',name(k.id)),el('p',talentName(k.id,k.talent)),el('p',(x?.hp??'–')+' LP · '+(x?.spamton??'–')+' Einkommen'));slots.append(slot);}block.append(slots);
  const key=deck.cards.map(k=>k.id).sort().join('|'),ms=data.matches.filter(m=>m.cards.map(k=>k.id).sort().join('|')===key),w=ms.filter(m=>m.result==='Sieg').length,l=ms.filter(m=>m.result==='Niederlage').length,meta=el('div',undefined,'deck-meta');const known=deck.cards.every(k=>byId.has(k.id));meta.append(el('span','LP: '+(known?deck.cards.reduce((a,k)=>a+(byId.get(k.id)?.hp||0),0):'–')),el('span','Grundeinkommen: '+(known?deck.cards.reduce((a,k)=>a+(byId.get(k.id)?.spamton||0),0):'–')),el('b',w+' S / '+l+' N · '+pct(w,l)));block.append(meta,el('p','Alle Modi · ohne Positions- und Talentvergleich · '+ms.length+' archivierte Matches.'));wrap.append(block);}
  c.append(wrap);if(!data.decks.length)c.append(el('p','Keine gespeicherten Decks im Export.','notice'));c.append(jump('Deck-Optimierer öffnen','Optimierer'));}
-function renderSettings(c){c.append(el('p','Katalog, Synchronisierung, lokale Daten und Backups.'));const a=infoBlock('Kartenkatalog');a.append(el('p','Version '+catalog.version+' · '+byId.size+' Karten · '+catalog.language.toUpperCase()),el('p','Letzte erfolgreiche Online-Prüfung: '+date(localStorage.getItem(KEY+'.catalogChecked')||'')),el('p','Quelle: '+(localStorage.getItem(KEY+'.catalogSource')||'Noch nicht eingerichtet')),el('p','Der öffentliche Abruf erfolgt nur auf Klick. Kein automatischer Kontoexport.'));const actions=el('div',undefined,'dash-actions');for(const [label,id] of [['Katalogdatei importieren','catalogImport'],['Online-Katalog prüfen','catalogCheck'],['Katalogquelle ändern','catalogSource']]){const b=el('button',label);b.onclick=()=>$ (id).click();actions.append(b);}a.append(actions);const b=infoBlock('Speicher & Archiv');b.append(el('p',data.matches.length+' archivierte Matches · IndexedDB im Browser.'),el('p','Die Website und das Addon haben getrennte Speicher. Das Backup ist privat zu halten.'),el('p','Die Domain ist von TradingDesk getrennt.'));c.append(a,b);}
+function renderSettings(c){c.append(el('p','Katalog, Synchronisierung, lokale Daten und Backups.'));const a=infoBlock('Kartenkatalog');a.append(el('p','Version '+catalog.version+' · '+byId.size+' Karten · '+catalog.language.toUpperCase()),el('p','Letzte erfolgreiche Online-Prüfung: '+date(localStorage.getItem(KEY+'.catalogChecked')||'')),el('p','Quelle: '+(localStorage.getItem(KEY+'.catalogSource')||'Noch nicht eingerichtet')),el('p','Der öffentliche Abruf erfolgt nur auf Klick. Kein automatischer Kontoexport.'));const actions=el('div',undefined,'dash-actions');for(const [label,id] of [['Katalogdatei importieren','catalogImport'],['Online-Katalog prüfen','catalogCheck'],['Katalogquelle ändern','catalogSource']]){const b=el('button',label);b.onclick=()=>$ (id).click();actions.append(b);}a.append(actions);const b=infoBlock('Speicher & Archiv');b.append(el('p',data.matches.length+' archivierte Matches · IndexedDB im Browser.'),el('p','Die Website und das Addon haben getrennte Speicher. Das Backup ist privat zu halten.'),el('p','Die Domain ist von TradingDesk getrennt.'));if(isWeb)b.append(el('p',$('siteNote').textContent));c.append(a,b);}
 // End dashboard helpers.
 
 function render(){if(!data){$('app').hidden=true;return}$('app').hidden=false;const s=data.summary;const extras=data.cards.reduce((a,c)=>a+c.talents.filter(t=>t!==0).length,0);$('metrics').hidden=tab!=='Übersicht';$('metrics').replaceChildren(stat(data.cards.length,'Karten'),stat(extras,'Zusätzliche Talente'),stat(data.decks.length,'Decks'),stat(pct(s.wins,s.losses),'Winrate gesamt'),stat(pct(s.rankedWins,s.rankedLosses),'Ranked-Winrate'),stat(s.crystals,'Kristalle'),stat(s.spam,'Spam'),stat(s.level,'Level'),stat(data.matches.length,'Archivierte Matches'));$('exportPanel').hidden=tab!=='Einstellungen';const nav=[['Übersicht','◈','Übersicht'],['Sammlung','▦','Sammlung'],['Decks','▤','Meine Decks'],['Optimierer','✧','Optimierer'],['Matches','↗','Matchanalyse'],['Missionen','◎','Missionen'],['Katalog','▥','SpamDex'],['Einstellungen','⚙','Einstellungen']];$('nav').replaceChildren(...nav.map(([t,icon,label])=>{const b=el('button',undefined,t===tab?'active':'');b.append(el('span',icon,'nav-icon'),el('span',label));if(t===tab)b.setAttribute('aria-current','page');b.onclick=()=>go(t);return b}));const c=$('content');c.replaceChildren(el('h2',nav.find(x=>x[0]===tab)?.[2]||tab));if(tab==='Übersicht'){renderOverview(c)}else if(tab==='Einstellungen'){renderSettings(c)}else if(tab==='Optimierer'){renderOptimizer(c)}else if(tab==='Sammlung'||tab==='Katalog'){renderCollection(c,tab==='Sammlung')}else if(tab==='Decks'){renderDecks(c)}else if(tab==='Matches'){const filter=el('select');[['all','Alle'],['Ranked','Ranked'],['human','Nur bestätigte menschliche Gegner'],['bot','Bots']].forEach(([v,t])=>{const o=el('option',t);o.value=v;filter.append(o)});const results=el('div'),more=el('button','Weitere 50 Matches');let limit=50;c.append(filter,el('p','Lokales Matcharchiv aus allen verfügbaren Exporten. Gesamtwinrate oben stammt separat vom Spielkonto. Unbekannte Werte bleiben offen.'),results);function fill(){const ms=data.matches.filter(m=>filter.value==='all'||filter.value===m.mode||(filter.value==='human'&&m.bot===false)||(filter.value==='bot'&&m.bot===true));const w=ms.filter(m=>m.result==='Sieg').length,l=ms.filter(m=>m.result==='Niederlage').length;results.replaceChildren(el('p',`${ms.length} Matches · ${w} Siege · ${l} Niederlagen · ${pct(w,l)}`),table(['Datum','Modus','Resultat','Züge','Mein Deck / Gegner','Schaden','Heilung','Kills'],ms.slice(0,limit).map(m=>{const dt=el('details'),sm=el('summary',m.cards.map(k=>name(k.id)).join(' · '));dt.append(sm,el('p','Gegner: '+m.opponent.map(k=>name(k.id)).join(' · ')),table(['Karte','Schaden','Heilung','Kills'],m.cards.map(k=>[name(k.id),k.damage??'–',k.heal??'–',k.kills??'–'])));return [date(m.date),m.bot===true?'Bot':m.mode,el('span',m.result,m.result==='Sieg'?'win':m.result==='Niederlage'?'loss':''),m.turns,dt,...['damage','heal','kills'].map(k=>totalMetric(m.cards,k))]})));more.hidden=ms.length<=limit;results.append(more)}more.onclick=()=>{limit+=50;fill()};filter.onchange=()=>{limit=50;fill()};fill();}else{for(const type of [...new Set(data.missions.map(m=>m.type))]){const ms=data.missions.filter(m=>m.type===type),n=ms.filter(m=>m.done).length;const block=el('div',undefined,'deck');block.append(el('h3',type+' · '+n+'/'+ms.length));const bar=el('div',undefined,'bar'),p=el('div');p.style.width=(100*n/ms.length)+'%';bar.append(p);block.append(bar,table(['Missions-ID','Fortschritt','Status','Ende'],ms.map(m=>[m.id.slice(0,8),m.progress,m.done?'Erledigt':'Offen',date(m.end)])));c.append(block)}c.append(el('p','Der Export enthält Missions-IDs, aber keine lesbaren Titel oder Zielwerte.'))}}
@@ -207,7 +320,7 @@ $('catalogCheck').onclick=()=>checkCatalog(false);
 $('catalogSource').onclick=()=>checkCatalog(true);
 
 $('localAddon').hidden=!isWeb;
-$('siteNote').hidden=!isWeb;
+$('siteNote').hidden=true;
 initialize();
 
 }

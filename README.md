@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.1 (Desk 0.9.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.1 (Desk 0.10.0).
 
 ## Installation
 
@@ -39,3 +39,7 @@ Website: https://spam-desk.pages.dev/. Einmal Sync 2.0.1 im bestehenden Erweiter
 ## Dashboard 0.9
 
 Website-Update ohne Addon-Update: Übersicht, Sammlungsraster und Tabelle, visuelle Decks, Matchanalyse und Einstellungen. Winrate-Verlauf basiert nur auf datierten entschiedenen archivierten Kämpfen, nicht auf Prognosen. Kartenillustrationen sind nicht enthalten. Online-Katalogprüfung verwendet nach erstmaliger Einrichtung die gespeicherte öffentliche URL; kein Hintergrundabruf.
+
+## Optimierer 2.0
+
+Exakte Suche über erkannte eigene Karten und verfügbare Talente (bis 2 Mio. Varianten); bis zu vier Karten/Talente fixierbar. Kampf-, Economy- und Elementmodi, Vergleich mit eigenen Decks, optional geglättete Ranked-Historie. Grundwerte aus importiertem Katalog; Modellannahmen und heuristische Gewichte im UI. Quellenhinweise: https://metabot.gg/en/spam/mechanics (Drittanbieter, ältere Client-Version), https://spamgame.com/patch-notes (offiziell). Keine vollständige Simulation; Positionen und Tox nur als bedingte Vorschläge. Website-only, Sync 2.0.1 unverändert.
