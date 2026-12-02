@@ -63,3 +63,7 @@ Einmaliges Update im bisherigen Addon-Ordner. Tababfrage und offizieller Export 
 ## Meta-Labor 0.14
 
 Theoretische relative S–D-Tiers aus Einzelprofilen des geladenen Katalogs; optional alle Katalogtalente, auch noch nicht freigeschaltete. Keine globalen Winrates. Beam-Suche über alle Profile je Tiefe, Breite 48 plus Elementvielfalt beim ersten Schritt; nicht erschöpfend. Top 10 unterschiedliche Karten-Sets, Besitz- und Talentabgleich, schrittweise spielbare Ersatzdecks und Zieldeck-Übergabe an Shop-Berater. Persönliche Winrate separat aus bestätigten menschlichen Ranked-Archivmatches. Keine Änderungen am Addon, Daten oder Berechtigungen.
+
+## Kampflabor 0.15 (Beta)
+
+Lokale, reproduzierbare Kämpfe mit explizit begrenzter Mechanik: LP, Elementresistenzen, Grundfähigkeiten, Abklingzeiten, begrenzte Nutzungen, Treffer/Krit, Elementbonus, einfache Heilung und ausgewählte Passive/feste Talente. Nicht unterstützte Fähigkeiten werden vollständig ausgelassen und angezeigt. Startspieler je Seed-Paar getauscht; 100–2'000 Kämpfe, Abbruch möglich, 19 Runden maximal vor Overtime. Rundenlimit ist kein echter Draw. Keine Tox-Käufe, kein Gelände, keine vollständige Status-/Positionssimulation. Modellannahmen sind im UI angegeben. Quellen: https://metabot.gg/en/spam/mechanics und https://spamgame-wiki.com/en/basics/ (Drittanbieter, nicht für alle Patchregeln bestätigt). Website-only, Sync 2.1.1 unverändert.

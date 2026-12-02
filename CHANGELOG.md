@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.15.0 (Sync 2.1.1 unverändert)
+- Kampflabor Beta: zwei frei wählbare Decks, Katalogtalente, Zielstrategien, Seed und 100–2’000 lokale Kämpfe.
+- Modellierte Grundfähigkeiten, Resistenzen, CDs, Elementbonus und ausgewählte Passive; fehlende Mechaniken und Rundenlimit ausdrücklich ausgewiesen.
+- Startspielerwechsel, Kartenstatistiken, Beispielkampf, realer Archivvergleich; Übergabe aus Optimierer, Meta und eigenen Decks.
+
 ## Desk 0.14.0 (Sync 2.1.1 unverändert)
 - Meta-Labor: relative theoretische S–D-Tiers, Strategie- und Besitzfilter, Katalogtalente.
 - Beam-Suche über gesamten Katalog, Top 10 verschiedene Karten-Sets, spielbare Ersatzdecks und Shop-Zieldeck.
