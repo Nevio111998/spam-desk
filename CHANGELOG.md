@@ -1,5 +1,11 @@
 # Changelog
 
+## Desk 0.10.0 (Sync 2.0.1 unverändert)
+- Optimierer 2.0: Kampfprofile, Elementmotor, exakte Talent-/Kartenfixierung, historische Vergleichswerte und optional kleine geglättete Ranked-Korrektur.
+- Präzisere Abklingzeit- und feste Talent-LP-Berechnung; bekannte passive Effekte, klar ausgewiesene Modellgrenzen.
+- Bedingte Tox- und Positionsvorschläge, Risikoanalyse und Vergleich gespeicherter Decks.
+- Kompakter Header und Navigation; Website-Hinweise in Einstellungen.
+
 ## Desk 0.9.0 (Sync 2.0.1 unverändert)
 - Responsive Übersicht mit Sammlungsfortschritt, archivierter kumulierter Winrate und letzten Kämpfen.
 - Seitennavigation, Kartenraster/Tabelle mit Suche, Filtern und Sortierung; visuelle Deckpositionen.
