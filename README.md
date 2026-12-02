@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.0.1 (Desk 0.10.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.1.0 (Desk 0.11.0).
 
 ## Installation
 
@@ -34,7 +34,7 @@ Unter Actions → Tests and extension ZIP → erfolgreicher Lauf → Artifacts �
 
 ## Cloudflare Pages
 
-Website: https://spam-desk.pages.dev/. Einmal Sync 2.0.1 im bestehenden Erweiterungsordner installieren und in Edge neu laden. Auf der Website synchronisieren; das Addon überträgt nach ausdrücklicher Bestätigung nur normalisierte Daten. Das vorhandene IndexedDB-Archiv des Addons wird beim Sync übernommen. Vor dem Update ein Backup anlegen. Das alte lokale Dashboard bleibt über «Lokales Addon öffnen» erreichbar. Die Website verwendet eine eigene IndexedDB und eigenen localStorage; der deutsche Katalog muss gegebenenfalls einmal importiert werden. Die Website hat eine eigene Origin, getrennt von TradingDesk. Der alte GitHub-Pages-Stand wird auf die neue Adresse umgeleitet und darf nicht mehr synchronisieren. GitHub Pages für dieses Repository separat deaktivieren. Keine Rohdaten oder Zugangsdaten auf GitHub hochladen. Browser-/Addon-Daten können beim Löschen verloren gehen. Website-Löschung entfernt nicht das separate Addon-Archiv. Cloudflare Pages selbst kann den angemeldeten Export nicht auslösen; das Addon bleibt erforderlich. Änderungen an der Website werden nach Deployment sichtbar, Änderungen am Addon müssen weiterhin installiert werden.
+Website: https://spam-desk.pages.dev/. Einmal Sync 2.1.0 im bestehenden Erweiterungsordner installieren und in Edge neu laden. Auf der Website synchronisieren; das Addon überträgt nach ausdrücklicher Bestätigung nur normalisierte Daten. Das vorhandene IndexedDB-Archiv des Addons wird beim Sync übernommen. Vor dem Update ein Backup anlegen. Das alte lokale Dashboard bleibt über «Lokales Addon öffnen» erreichbar. Die Website verwendet eine eigene IndexedDB und eigenen localStorage; der deutsche Katalog muss gegebenenfalls einmal importiert werden. Die Website hat eine eigene Origin, getrennt von TradingDesk. Der alte GitHub-Pages-Stand wird auf die neue Adresse umgeleitet und darf nicht mehr synchronisieren. GitHub Pages für dieses Repository separat deaktivieren. Keine Rohdaten oder Zugangsdaten auf GitHub hochladen. Browser-/Addon-Daten können beim Löschen verloren gehen. Website-Löschung entfernt nicht das separate Addon-Archiv. Cloudflare Pages selbst kann den angemeldeten Export nicht auslösen; das Addon bleibt erforderlich. Änderungen an der Website werden nach Deployment sichtbar, Änderungen am Addon müssen weiterhin installiert werden.
 
 ## Dashboard 0.9
 
@@ -43,3 +43,7 @@ Website-Update ohne Addon-Update: Übersicht, Sammlungsraster und Tabelle, visue
 ## Optimierer 2.0
 
 Exakte Suche über erkannte eigene Karten und verfügbare Talente (bis 2 Mio. Varianten); bis zu vier Karten/Talente fixierbar. Kampf-, Economy- und Elementmodi, Vergleich mit eigenen Decks, optional geglättete Ranked-Historie. Grundwerte aus importiertem Katalog; Modellannahmen und heuristische Gewichte im UI. Quellenhinweise: https://metabot.gg/en/spam/mechanics (Drittanbieter, ältere Client-Version), https://spamgame.com/patch-notes (offiziell). Keine vollständige Simulation; Positionen und Tox nur als bedingte Vorschläge. Website-only, Sync 2.0.1 unverändert.
+
+## Shop-Berater (Desk 0.11 / Sync 2.1)
+
+Einmaliges Addon-Update erforderlich, um dailyRolls und halfDailyRolls als reduzierte Shopdaten zu übernehmen. Preis, Währung, Karten-ID, Talent, Nutzungsflag und Ablaufzeit; keine Kaufbelege, Konto- oder Roll-IDs. Der Export ist kein Live-Shop. Wunschlisten testen Einzelersetzungen in Top-10-Decks und gespeicherten Decks oder einem gewählten Deck, keine globale Neuoptimierung pro Kauf. Budgets und Reserven sind veränderbar; keine automatischen Käufe. Alte Sync-Versionen können weiterhin normale Daten übertragen, aber keine Shopangebote.
