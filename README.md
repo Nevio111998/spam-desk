@@ -83,3 +83,7 @@ Sammlung/SpamDex → Vollständiger Sammlungsexport → eigene/alle Karten → J
 ## Analyse-Zusatzdaten 0.16.1
 
 JSON und CSV enthalten zusätzlich analysisSupplement: Quellenstand 03.12.2026, Tox-Glossarabdeckung, Bomba-Patchbeleg nur bei Katalog 1.32, separat gekennzeichnete historische Tox-/Regelreferenzen (1.28.1), Tierz als freiwillige Community-Matchstichprobe mit gemischten Patchversionen und persönliche Archivaggregate. Aktuelle vollständige Shopdaten, exakte Serverlogik und verifizierte reine 1.32-Meta-Winrates bleiben null. Keine automatische Drittanbieter-Abfrage oder Weitergabe. Persönliche Ranked-Ergebnisse nach Bot-Status getrennt; Spielversion der Archivmatches unbekannt. Keine Änderung am Addon, Kampflabor oder Optimierer.
+
+## Deck-Builder 3.0 (Desk 0.17)
+
+Default strategic own-card ranking, with explicit legacy 2.0 selector. Exact four-card search up to 300,000 talent variants, cancelable, no silent pruning. Twelve-turn planning scenario (early 45%, late 55%): cooldown/use/Echo availability, choice policies, element generation before subsequent turns, fixed talents, passive income/regen/AoE/Berserk/resistance hearts; separate max-HP pressure and conditional Jackpot sensitivity. Unknown effects are listed, not scored as fact. No combat simulation, current Tox shop prices or empirical win-rate claims. Weights and target counts are heuristics. Meta-Labor, Shop-Berater and battle lab continue using their original models; the export, archive and sync are unchanged.
