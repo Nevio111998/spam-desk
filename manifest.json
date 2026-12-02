@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "SPAM Sync \u2013 SPAM Desk",
+  "version": "1.3.0",
+  "description": "Startet auf Wunsch den offiziellen SPAM-Kontoexport und \u00fcbernimmt ihn lokal in SPAM Desk.",
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://spamgame.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "SPAM Desk \u00f6ffnen"
+  }
+}
