@@ -44,6 +44,7 @@ function profileV2(c,slot,skillsById){
   const id=String(s.id||''),v=num(s.value),heart=/^Coeur(Feu|Eau|Nature|Terre|Lumiere|Ombre)_[A-Z]$/.exec(id);
   if(heart)gen[heartMap[heart[1]]]+=v;
   else if(/^Spamland_/.test(id))income+=v;
+  else if(/^Spamland_/.test(id)&&v>=0){income+=v;supported++;}
   else if(/^Primitive heal_/.test(id))heal+=hp*v/100;
   else if(/^Life Steal_/.test(id))vamp=Math.max(vamp,v/100);
   else if(/^Aoe_/.test(id))aoe=Math.max(aoe,v/100);
@@ -418,8 +419,8 @@ function renderMetaShopGoal(c,mode){if(!metaShopContext)return;const context=met
 
 
 // Battle lab: deliberately limited, reproducible sandbox. No live game interaction.
-const SIM_VERSION='0.1';
-const SIM_EFFECTS=new Set(['damage','DamageAll','healTarget','healCaster','healCasterWithoutElement','healAllPlayerCard','AddAllPlayerAttack','AddAllPlayerAttackRandomTeam','_NULL']);
+const SIM_VERSION='0.2';
+const SIM_EFFECTS=new Set(['damage','DamageAll','healTarget','healCaster','healCasterWithoutElement','healAllPlayerCard','AddAllPlayerAttack','AddAllPlayerAttackRandomTeam','DamageCasterSpamton','AddSpamtonGenerationCaster','StealOppHPMax','AddAllPlayerHPMax','AddOppCardCriticRatio','_NULL']);
 let simPreset=null;
 function simRng(seed){let x=seed>>>0;return ()=>{x=(x+0x6D2B79F5)>>>0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 function simRoll(a,rng){const lo=Math.min(a.min,a.max),hi=Math.max(a.min,a.max);return Number.isInteger(lo)&&Number.isInteger(hi)?lo+Math.floor(rng()*(hi-lo+1)):lo+rng()*(hi-lo);}
@@ -430,12 +431,13 @@ function simActionOK(a){if(!a||!SIM_EFFECTS.has(a.effect)||!Number.isFinite(a.mi
  return true;}
 function simCompileCard(c,slot,skills){if(!c||!Number.isFinite(c.hp)||c.hp<=0)throw Error('Ungültige Karten-LP im Katalog.');
  const talent=list(c.talents).find(t=>t.slot===slot);if(slot!==0&&!talent)throw Error('Talent nicht im Katalog.');
- const issues=[],start=zeros(),heart=zeros(),res=Object.fromEntries(ELS.map(e=>[e,clamp(num(c.resistances?.[e]),-100,100)]));let hp=c.hp,regen=0,vamp=0,supported=0,total=0;
+ const issues=[],start=zeros(),heart=zeros(),res=Object.fromEntries(ELS.map(e=>[e,clamp(num(c.resistances?.[e]),-100,100)]));let hp=c.hp,regen=0,vamp=0,supported=0,total=0,income=Math.max(0,num(c.spamton)),resilience=zeros();
  const conditional=/(solange|wenn |sobald|stirbt|unter |echo|zu Beginn|pro Zug|jede[sr]? Mal|verwandelt|gegner|verbündet|zufällig|nachdem|zu Beginn)/i;
  const skillList=[...list(c.skills)];
  if(talent?.grantsSkill&&!skillList.some(s=>s.id===talent.grantsSkill)){const s=skills.get(talent.grantsSkill);if(s)skillList.push(s);else{total++;issues.push('Talent-Passiv nicht auflösbar');}}
  for(const a of list(talent?.actions)){total++;const fixed=!conditional.test(talent.effect||'')&&Number.isFinite(a.min)&&a.min===a.max;
-  if(fixed&&a.effect==='AddCardHPMax'&&hp+a.min>0){hp+=a.min;supported++;}
+  if(talent.id==='Resilience'&&a.effect==='AddCardResistance'&&ELS.includes(a.element)&&Number.isFinite(a.min)&&a.min===a.max){resilience[a.element]+=a.min;supported++;}
+  else if(fixed&&a.effect==='AddCardHPMax'&&hp+a.min>0){hp+=a.min;supported++;}
   else if(fixed&&a.effect==='AddCardResistance'&&ELS.includes(a.element)){res[a.element]=clamp(res[a.element]+a.min,-100,100);supported++;}
   else if(fixed&&a.effect==='AddAllPlayerAttack'&&(a.element==null||ELS.includes(a.element))){for(const e of ELS)if(a.element==null||e===a.element)start[e]+=a.min;supported++;}
   else issues.push('Talent '+(talent.name||slot)+': '+a.effect);
@@ -449,51 +451,62 @@ function simCompileCard(c,slot,skills){if(!c||!Number.isFinite(c.hp)||c.hp<=0)th
  }
  const abilities=[];
  for(const a of list(c.abilities)){total++;const actions=list(a.actions),txt=String(a.effect||'');
-  const special=/\bWahl\b|\bChoice\b|\bChoix\b|Kosten|Coût|Echo|transform|verwandelt|zufällig(?:e[rsn]? Karte|es Ziel)|wenn |sobald |solange |pro fehlend|pro lebend|wiederholt|Vampirismus|Einfrieren|Provokation|Schild|Gift|Vergeltung|ignore|ignoriert/i.test(txt);
-  if(special||!actions.length||!actions.every(simActionOK)||!Number.isFinite(a.precision)||!Number.isFinite(a.cooldown)||num(a.cooldownResetChance)>0||num(a.duration)>0){issues.push('Fähigkeit '+(a.name||a.id)+' (komplex/unklar)');continue;}
-  abilities.push({name:a.name||a.id,actions,cd:Math.max(1,Math.ceil(a.cooldown)),uses:num(a.uses)>0?Math.floor(a.uses):Infinity,precision:clamp(a.precision/100,0,1),crit:clamp(num(a.critChance)/100,0,1),mult:Math.max(1,num(a.critMultiplier)),priority:actions.some(x=>x.effect.startsWith('AddAllPlayerAttack'))?0:actions.some(x=>x.kind==='damage')?1:2});supported++;
+  const taunt=['Digue','Soin sacré'].includes(a.id)&&/Provokation/.test(txt)&&num(a.duration)>0;const special=/\bWahl\b|\bChoice\b|\bChoix\b|Kosten|Coût|Echo|transform|verwandelt|zufällig(?:e[rsn]? Karte|es Ziel)|wenn |sobald |solange |pro fehlend|pro lebend|wiederholt|Vampirismus|Einfrieren|Provokation|Schild|Gift|Vergeltung|ignore|ignoriert/i.test(txt);
+  if((special&&!taunt)||!actions.length||!actions.every(simActionOK)||!Number.isFinite(a.precision)||!Number.isFinite(a.cooldown)||num(a.cooldownResetChance)>0||(num(a.duration)>0&&!taunt)){issues.push('Fähigkeit '+(a.name||a.id)+' (komplex/unklar)');continue;}
+  abilities.push({name:a.name||a.id,actions,taunt:taunt?Math.ceil(a.duration):0,randomHeal:a.id==='Soin sacré',cd:Math.max(1,Math.ceil(a.cooldown)),uses:num(a.uses)>0?Math.floor(a.uses):Infinity,precision:clamp(a.precision/100,0,1),crit:clamp(num(a.critChance)/100,0,1),mult:Math.max(1,num(a.critMultiplier)),priority:taunt||actions.some(x=>x.effect.startsWith('AddAllPlayerAttack')||x.effect==='AddAllPlayerHPMax'||x.effect==='AddOppCardCriticRatio')?0:actions.some(x=>x.kind==='damage'||x.effect==='StealOppHPMax')?1:2});supported++;
  }
- return {id:c.id,slot,hp,res,start,heart,regen,vamp,abilities,issues,supported,total};
+ return {id:c.id,slot,hp,res,resilience,start,heart,regen,vamp,income,abilities,issues,supported,total};
 }
 function simCompileDeck(deck,by){if(!Array.isArray(deck)||deck.length!==4||new Set(deck.map(p=>p.id)).size!==4)throw Error('Vier verschiedene Karten je Deck erforderlich.');const skills=new Map();for(const c of by.values())for(const s of list(c.skills))if(s.id)skills.set(s.id,s);return deck.map(p=>simCompileCard(by.get(p.id),p.slot??p.talent??0,skills));}
 function simDamage(base,bonus,resistance,crit=1){return Math.max(0,Math.round(base*Math.max(0,1+.1*bonus)*crit*(1-clamp(resistance,-100,100)/100)));}
 function simFight(a,b,opts){
- const rng=simRng(opts.seed),first=opts.first===1?1:0,maxRounds=clamp(Math.floor(opts.rounds||19),1,19),trace=[],alive=t=>t.cards.filter(c=>c.hp>0);
- const teams=[a,b].map((deck,i)=>({cards:deck.map((p,j)=>({p,pos:j,hp:p.hp,damage:0,heal:0,kills:0,abilities:p.abilities.map(x=>({...x,next:Math.max(1,x.cd-(i===first?0:1)),remaining:x.uses}))})),bonus:zeros(),turn:0,damage:0,heal:0}));
+ const rng=simRng(opts.seed),first=opts.first===1?1:0,maxRounds=clamp(Math.floor(opts.rounds||40),1,40),trace=[],alive=t=>t.cards.filter(c=>c.hp>0);
+ const teams=[a,b].map((deck,i)=>({cards:deck.map((p,j)=>({p,pos:j,hp:p.hp,maxHp:p.hp,income:p.income||0,critBonus:0,taunt:0,damage:0,heal:0,kills:0,abilities:p.abilities.map(x=>({...x,next:Math.max(1,x.cd-(i===first?0:1)),remaining:x.uses}))})),bonus:zeros(),turn:0,spamtons:0,overtimeLoss:0,casts:0,hits:0,damage:0,heal:0}));
  for(const team of teams)for(const c of team.cards)for(const e of ELS)team.bonus[e]+=c.p.start[e];
- const effective=(target,e)=>target.hp/Math.max(.01,1-(target.p.res[e]||0)/100);
- const enemyTarget=(enemy,e,policy)=>{const cs=alive(enemy);if(!cs.length)return null;if(policy==='random')return cs[Math.floor(rng()*cs.length)];return cs.sort((x,y)=>policy==='weakness'?(x.p.res[e]||0)-(y.p.res[e]||0)||x.hp-y.hp:effective(x,e)-effective(y,e)||x.hp-y.hp)[0];};
- const friendTarget=team=>alive(team).sort((x,y)=>(y.p.hp-y.hp)-(x.p.hp-x.hp)||x.hp-y.hp)[0];
- function heal(team,c,target,amount){if(!target||target.hp<=0)return 0;const v=Math.min(target.p.hp-target.hp,Math.max(0,Math.round(amount)));target.hp+=v;team.heal+=v;c.heal+=v;return v;}
- function hit(team,c,target,v){if(!target||target.hp<=0)return 0;const n=Math.min(target.hp,Math.max(0,v));target.hp-=n;team.damage+=n;c.damage+=n;if(target.hp<=0)c.kills++;return n;}
+ const resistance=(target,e)=>clamp((target.p.res[e]||0)+(target.hp<target.maxHp/2?(target.p.resilience?.[e]||0):0),-50,50);
+ const effective=(target,e)=>target.hp/Math.max(.01,1-resistance(target,e)/100);
+ const enemyTarget=(enemy,e,policy)=>{const all=alive(enemy),taunted=all.filter(c=>c.taunt>0),cs=taunted.length?taunted:all;if(!cs.length)return null;if(policy==='random')return cs[Math.floor(rng()*cs.length)];return cs.sort((x,y)=>policy==='weakness'?resistance(x,e)-resistance(y,e)||x.hp-y.hp:effective(x,e)-effective(y,e)||x.hp-y.hp)[0];};
+ const friendTarget=team=>alive(team).sort((x,y)=>(y.maxHp-y.hp)-(x.maxHp-x.hp)||x.hp-y.hp)[0];
+ function heal(team,c,target,amount){if(!target||target.hp<=0)return 0;const v=Math.min(target.maxHp-target.hp,Math.max(0,Math.round(amount)));target.hp+=v;team.heal+=v;c.heal+=v;return v;}
+ function hit(team,c,target,v){if(!target||target.hp<=0)return 0;const n=Math.min(target.hp,Math.max(0,v));target.hp-=n;team.damage+=n;c.damage+=n;if(n>0)team.hits++;if(target.hp<=0){c.kills++;teams.find(t=>t.cards.includes(target)).spamtons+=50;}return n;}
+ function record(round,i){trace.push({round,side:i,hp:teams.map(t=>t.cards.reduce((s,c)=>s+c.hp,0)),alive:teams.map(t=>alive(t).length),damage:teams.map(t=>t.damage),heal:teams.map(t=>t.heal),casts:teams.map(t=>t.casts),hits:teams.map(t=>t.hits),spamtons:teams.map(t=>t.spamtons),overtime:teams.map(t=>t.overtimeLoss)});}
  let winner=null,round=0;
  for(round=1;round<=maxRounds;round++){
   for(const i of [first,1-first]){
    const team=teams[i],enemy=teams[1-i];team.turn++;
-   for(const c of alive(team)){for(const e of ELS)team.bonus[e]+=c.p.heart[e];if(c.p.regen>0)heal(team,c,c,c.p.hp*c.p.regen);}
+   if(round>=20){for(const c of alive(team)){const lost=Math.min(c.hp,Math.max(1,Math.round(.1*c.maxHp*(1+.5*(round-20)))));c.hp-=lost;team.overtimeLoss+=lost;if(c.hp<=0)team.spamtons+=50;}if(!alive(team).length){winner=1-i;if(opts.trace)record(round,i);break;}}
+   team.spamtons+=round+alive(team).reduce((s,c)=>s+c.income,0);
+   for(const c of alive(team)){for(const e of ELS)team.bonus[e]+=c.p.heart[e];if(c.p.regen>0)heal(team,c,c,c.maxHp*c.p.regen);}
    const ready=alive(team).flatMap(c=>c.abilities.filter(x=>x.next<=team.turn&&x.remaining>0).map(x=>({c,x}))).sort((u,v)=>u.x.priority-v.x.priority||u.c.pos-v.c.pos);
    for(const {c,x} of ready){if(c.hp<=0||!alive(enemy).length)break;
-    if(x.actions.every(z=>z.kind==='heal')&&alive(team).every(k=>k.hp===k.p.hp))continue;
-    x.next=team.turn+x.cd;x.remaining--;if(rng()>=x.precision)continue;
-    const crit=rng()<x.crit?x.mult:1;let damage=0;const targets=new Map();let ally=null;
-    for(const act of x.actions){const e=act.element,v=simRoll(act,rng),bonus=team.bonus[e]||0;
+    if(!x.taunt&&x.actions.every(z=>z.kind==='heal')&&alive(team).every(k=>k.hp===k.maxHp))continue;
+    x.next=team.turn+x.cd;x.remaining--;team.casts++;if(rng()>=x.precision)continue;
+    if(x.taunt)c.taunt=x.taunt;
+    const crit=rng()<x.crit?Math.max(1,x.mult+c.critBonus):1;let damage=0;const targets=new Map();let ally=null;
+    for(const act of x.actions){const e=x.randomHeal&&act.kind==='heal'?ELS[Math.floor(rng()*ELS.length)]:act.element,v=simRoll(act,rng),bonus=team.bonus[e]||0;
      if(act.effect==='AddAllPlayerAttack'||act.effect==='AddAllPlayerAttackRandomTeam'){const es=act.effect==='AddAllPlayerAttackRandomTeam'?[ELS[Math.floor(rng()*ELS.length)]]:e==null?ELS:[e];for(const k of es)team.bonus[k]+=v;}
-     else if(act.kind==='damage'){if(act.effect==='DamageAll'){for(const target of alive(enemy))damage+=hit(team,c,target,simDamage(v,bonus,target.p.res[e],crit));}else{let target=targets.get('single');if(!target||target.hp<=0){target=enemyTarget(enemy,e,opts.policy?.[i]);targets.set('single',target);}if(target)damage+=hit(team,c,target,simDamage(v,bonus,target.p.res[e],crit));}}
+     else if(act.effect==='DamageCasterSpamton'){const target=enemyTarget(enemy,null,opts.policy?.[i]);if(target)damage+=hit(team,c,target,Math.max(0,Math.round(team.spamtons*crit)));}
+     else if(act.effect==='AddSpamtonGenerationCaster'){c.income=Math.max(0,c.income+v);}
+     else if(act.effect==='AddOppCardCriticRatio'){for(const t of teams)for(const target of alive(t))target.critBonus+=v;}
+     else if(act.effect==='AddAllPlayerHPMax'){for(const target of alive(team)){const delta=Math.max(1,target.maxHp+v)-target.maxHp;target.maxHp+=delta;target.hp=Math.max(1,Math.min(target.maxHp,target.hp+delta));}}
+     else if(act.effect==='StealOppHPMax'){let gained=0;for(const target of alive(enemy)){const amount=Math.min(target.maxHp-1,Math.abs(v));target.maxHp-=amount;target.hp=Math.min(target.hp,target.maxHp);gained+=amount;}c.maxHp+=gained;c.hp+=gained;}
+     else if(act.kind==='damage'){if(act.effect==='DamageAll'){for(const target of alive(enemy))damage+=hit(team,c,target,simDamage(v,bonus,resistance(target,e),crit));}else{let target=targets.get('single');if(!target||target.hp<=0){target=enemyTarget(enemy,e,opts.policy?.[i]);targets.set('single',target);}if(target)damage+=hit(team,c,target,simDamage(v,bonus,resistance(target,e),crit));}}
      else if(act.kind==='heal'){const amount=v*Math.max(0,1+.1*bonus)*crit;if(act.effect==='healAllPlayerCard'){for(const target of alive(team))heal(team,c,target,amount);}else if(act.effect==='healCaster'||act.effect==='healCasterWithoutElement'){heal(team,c,c,amount);}else{if(!ally||ally.hp<=0)ally=friendTarget(team);heal(team,c,ally,amount);}}
     }
     if(c.p.vamp>0)heal(team,c,c,damage*c.p.vamp);
    }
-   if(opts.trace)trace.push({round,side:i,hp:teams.map(t=>t.cards.reduce((s,c)=>s+c.hp,0)),alive:teams.map(t=>alive(t).length),damage:teams.map(t=>t.damage),heal:teams.map(t=>t.heal)});
+   for(const target of enemy.cards)target.taunt=Math.max(0,target.taunt-1);
+   if(opts.trace)record(round,i);
    if(!alive(enemy).length){winner=i;break;}
   }if(winner!==null)break;
  }
- return {winner,rounds:Math.min(round,maxRounds),first,trace,teams:teams.map(t=>({damage:t.damage,heal:t.heal,cards:t.cards.map(c=>({id:c.p.id,slot:c.p.slot,hp:c.hp,maxHp:c.p.hp,damage:c.damage,heal:c.heal,kills:c.kills}))}))};
+ return {winner,rounds:Math.min(round,maxRounds),first,trace,teams:teams.map(t=>({damage:t.damage,heal:t.heal,casts:t.casts,hits:t.hits,spamtons:t.spamtons,overtimeLoss:t.overtimeLoss,cards:t.cards.map(c=>({id:c.p.id,slot:c.p.slot,hp:c.hp,maxHp:c.maxHp,damage:c.damage,heal:c.heal,kills:c.kills}))}))};
 }
 async function simBatch(a,b,opts,onProgress=()=>{},cancel=()=>false){
  const n=Number(opts.n);if(!Number.isInteger(n)||n<2||n>2000||n%2)throw Error('Gerade Anzahl von 2 bis 2’000 Kämpfen erforderlich.');
- const s={n:0,w:0,l:0,timeout:0,rounds:0,first:[{n:0,w:0,l:0,timeout:0},{n:0,w:0,l:0,timeout:0}],teams:[a,b].map(deck=>deck.map(p=>({id:p.id,slot:p.slot,damage:0,heal:0,kills:0,survive:0}))),example:null};
+ const s={n:0,w:0,l:0,timeout:0,rounds:0,overtime:0,zeroDamage:0,diagnostics:[{casts:0,hits:0,damage:0,overtime:0},{casts:0,hits:0,damage:0,overtime:0}],first:[{n:0,w:0,l:0,timeout:0},{n:0,w:0,l:0,timeout:0}],teams:[a,b].map(deck=>deck.map(p=>({id:p.id,slot:p.slot,damage:0,heal:0,kills:0,survive:0}))),example:null};
  const master=simRng(opts.seed);let pairSeed=0;
- for(let i=0;i<n;i++){if(cancel())throw Error('Simulation abgebrochen.');if(i%2===0)pairSeed=Math.floor(master()*4294967296);const f=simFight(a,b,{...opts,seed:pairSeed,first:i%2,trace:i===0});if(i===0)s.example=f;s.n++;s.rounds+=f.rounds;const field=f.winner===0?'w':f.winner===1?'l':'timeout';s[field]++;s.first[f.first].n++;s.first[f.first][field]++;
+ for(let i=0;i<n;i++){if(cancel())throw Error('Simulation abgebrochen.');if(i%2===0)pairSeed=Math.floor(master()*4294967296);const f=simFight(a,b,{...opts,seed:pairSeed,first:i%2,trace:i===0});if(i===0)s.example=f;s.n++;s.rounds+=f.rounds;s.overtime+=Number(f.rounds>=20);s.zeroDamage+=Number(f.teams.every(t=>t.damage===0));f.teams.forEach((t,j)=>{const z=s.diagnostics[j];z.casts+=t.casts;z.hits+=t.hits;z.damage+=t.damage;z.overtime+=t.overtimeLoss;});const field=f.winner===0?'w':f.winner===1?'l':'timeout';s[field]++;s.first[f.first].n++;s.first[f.first][field]++;
   f.teams.forEach((t,j)=>t.cards.forEach((c,k)=>{const x=s.teams[j][k];x.damage+=c.damage;x.heal+=c.heal;x.kills+=c.kills;x.survive+=Number(c.hp>0);}));
   if(i%20===19||i===n-1){onProgress(i+1,n);await new Promise(r=>setTimeout(r,0));}
  }return s;
@@ -512,9 +525,9 @@ function renderSimulation(c){
   if(saved[index]){preset.value=String(index);fill(saved[index].cards);}else if(saved[0]){preset.value='0';fill(saved[0].cards);}else fill([...own.keys()].filter(id=>byId.has(id)).slice(0,4).map(id=>({id,slot:0})));
   if(index===0&&simPreset){preset.value='';fill(simPreset);}controls.append(box);return {rows,policy,preset,get:()=>rows.map(r=>({id:r.card.value,slot:Number(r.talent.value)}))};
  }
- const A=editor('Deck A',0),B=editor('Deck B',1);c.append(controls);const form=el('div',undefined,'meta-controls'),n=el('select'),rounds=el('select'),seed=el('input'),run=el('button','Kämpfe simulieren','primary'),stop=el('button','Abbrechen'),out=el('div');setOptions(n,[[100,'100 Kämpfe'],[500,'500 Kämpfe'],[1000,'1’000 Kämpfe'],[2000,'2’000 Kämpfe']]);n.value='500';setOptions(rounds,[[8,'8 Runden'],[12,'12 Runden'],[19,'19 Runden (vor Overtime)']]);rounds.value='19';seed.type='number';seed.min='0';seed.max='4294967295';seed.step='1';seed.value='42';stop.disabled=true;
+ const A=editor('Deck A',0),B=editor('Deck B',1);c.append(controls);const form=el('div',undefined,'meta-controls'),n=el('select'),rounds=el('select'),seed=el('input'),run=el('button','Kämpfe simulieren','primary'),stop=el('button','Abbrechen'),out=el('div');setOptions(n,[[100,'100 Kämpfe'],[500,'500 Kämpfe'],[1000,'1’000 Kämpfe'],[2000,'2’000 Kämpfe']]);n.value='500';setOptions(rounds,[[8,'8 Runden'],[12,'12 Runden'],[19,'19 Runden (vor Overtime)'],[40,'40 Runden (mit Overtime)']]);rounds.value='40';seed.type='number';seed.min='0';seed.max='4294967295';seed.step='1';seed.value='42';stop.disabled=true;
  for(const [label,node] of [['Stichprobe',n],['Max. Runden',rounds],['Zufalls-Seed',seed]]){const f=el('label',undefined,'shop-field');f.append(el('span',label),node);form.append(f);}c.append(form);const buttons=el('div',undefined,'row');buttons.append(run,stop);c.append(buttons,out);
- const method=el('details');method.append(el('summary','Modellregeln und Grenzen'),el('p','Zwei abwechselnde eigene Züge pro Runde, Startspieler je Seed-Paar getauscht. Erste Aktivierung auf eigenem Zug CD (zweiter Spieler einen Zug früher, mindestens 1); danach CD eigene Züge. Jede bereite Fähigkeit höchstens einmal pro Zug; Bonusfähigkeiten zuerst, danach Angriffe, dann Heilung. Ein Treffer-/Kritwurf je Fähigkeit; ganzzahlige Werte gleichverteilt, ein Ziel für direkte Kettenangriffe (bei Tod neu wählen). Elementbonus +10 % je Punkt, Resistenzen reduzieren Schaden; gerundet. Heilung auf fehlende LP begrenzt; reine Heilfähigkeiten werden bei voller LP zurückgehalten. Bekannte Elementherzen, primitive Heilung, Vampirismus und feste Talentwerte; keine Tox-Käufe, kein Gelände, kein Overtime-Schaden, kein vollständiges Positions-/Statusmodell. Unbekannte Fähigkeiten werden komplett übersprungen statt erraten. Unentschiedene Kämpfe am Rundenlimit separat, nicht als echter Draw.'),el('p','Grundregeln orientieren sich an öffentlichen Drittanbieter-Guides und Katalogdaten. Die Zielwahl, Wurfgranularität, Reihenfolge und einige Details sind vereinfachte Modellannahmen; Ergebnisse nicht auf reale Spiele kalibriert.'));c.append(method);
+ const method=el('details');method.append(el('summary','Modellregeln und Grenzen'),el('p','Zwei abwechselnde eigene Züge pro Runde, Startspieler je Seed-Paar getauscht. Erste Aktivierung auf eigenem Zug CD (zweiter Spieler einen Zug früher, mindestens 1); danach CD eigene Züge. Jede bereite Fähigkeit höchstens einmal pro Zug; Bonusfähigkeiten zuerst, danach Angriffe, dann Heilung. Ein Treffer-/Kritwurf je Fähigkeit; ganzzahlige Werte gleichverteilt, ein Ziel für direkte Kettenangriffe (bei Tod neu wählen). Elementbonus +10 % je Punkt, Resistenzen reduzieren Schaden; gerundet. Heilung auf fehlende LP begrenzt; reine Heilfähigkeiten werden bei voller LP zurückgehalten. Elementherzen, primitive Heilung, Vampirismus, feste Talentwerte und Resilienz; Spamton-Einkommen pro Zug (Runde + Einkommen lebender Karten inkl. Spamland), 50 Spamtons pro eigener zerstörter Karte. Jackpot nutzt den Kontostand ohne Elementresistenz. Vitalentzug überträgt max. LP, Gegner-LP werden auf das neue Maximum begrenzt (angenommene Untergrenze 1), eigene LP wachsen mit. Deich und Heilige Heilung: Provokation für die katalogisierte Dauer in gegnerischen Zügen; zufälliges Heilelement bei Heiliger Heilung. Abheben erhöht den Kritmultiplikator aller lebenden Karten. Overtime ab Runde 20: Verlust zu Zugbeginn, 10 % max. LP mit linear angenommenem Zuwachs von 5 Prozentpunkten pro Runde. Resistenz im Modell auf ±50 % begrenzt. Keine Tox-Käufe, kein Gelände, kein vollständiges Positions-/Statusmodell; ohne Tox-Ausgaben kann Jackpot zu stark sein. Unbekannte Fähigkeiten werden komplett übersprungen statt erraten. Unentschiedene Kämpfe am Rundenlimit separat, nicht als echter Draw.'),el('p','Grundregeln orientieren sich an öffentlichen Drittanbieter-Guides und Katalogdaten. Die Zielwahl, Wurfgranularität, Reihenfolge und einige Details sind vereinfachte Modellannahmen; Ergebnisse nicht auf reale Spiele kalibriert.'));c.append(method);
  let cancelled=false;
  stop.onclick=()=>{cancelled=true;stop.disabled=true;};
  run.onclick=async()=>{const snapshot=data,cat=catalog,rawA=A.get(),rawB=B.get(),seedNum=Number(seed.value);if(!Number.isInteger(seedNum)||seedNum<0||seedNum>4294967295){out.replaceChildren(el('p','Seed muss eine ganze Zahl von 0 bis 4294967295 sein.','notice'));return;}
@@ -525,12 +538,13 @@ function renderSimulation(c){
    const status=el('p','Simulation startet …','notice');out.append(status);
    const s=await simBatch(a,b,{n:Number(n.value),rounds:Number(rounds.value),seed:seedNum,policy:[A.policy.value,B.policy.value]},(done,total)=>{status.textContent=done+'/'+total+' Kämpfe simuliert';},()=>cancelled||!c.isConnected||data!==snapshot||catalog!==cat);
    status.textContent='Abgeschlossen · Seed '+seedNum+' · Modell '+SIM_VERSION+' · Katalog '+catalog.version;
-   const stats=el('div',undefined,'grid ma-summary');for(const [v,label] of [[maPct(s.w/s.n),'A gewinnt'],[maPct(s.l/s.n),'B gewinnt'],[maPct(s.timeout/s.n),'Rundenlimit'],[fmtV2(s.rounds/s.n),'Ø Runden']])stats.append(stat(v,label));out.append(stats);
+   const diag=infoBlock('Kampfdiagnose – werden Fähigkeiten ausgeführt?');diag.append(table(['Deck','Ø Aktivierungen (inkl. Fehlschläge)','Ø Schadentreffer','Ø effektiver Angriffsschaden','Ø Overtime-LP-Verlust'],s.diagnostics.map((x,i)=>['Deck '+(i?'B':'A'),fmtV2(x.casts/s.n),fmtV2(x.hits/s.n),fmtV2(x.damage/s.n),fmtV2(x.overtime/s.n)])),el('p','Kämpfe ohne effektiven Angriffsschaden: '+s.zeroDamage+' / '+s.n+' · Overtime und Max-LP-Effekte zählen nicht als Angriffsschaden.'));out.append(diag);if(s.timeout/s.n>.5||s.zeroDamage>0||s.overtime/s.n>.5)out.append(el('p','Achtung: Viele offene, schadenslose oder erst in der Overtime beendete Kämpfe können auf unzureichende Modellabdeckung hinweisen. Nicht als belastbare Siegprognose verwenden.','notice'));
+   const stats=el('div',undefined,'grid ma-summary');for(const [v,label] of [[maPct(s.w/s.n),'A gewinnt'],[maPct(s.l/s.n),'B gewinnt'],[maPct(s.timeout/s.n),'Rundenlimit'],[fmtV2(s.rounds/s.n),'Ø Runden'],[maPct(s.overtime/s.n),'Overtime erreicht']])stats.append(stat(v,label));out.append(stats);
    const split=infoBlock('Ergebnis nach Startspieler');split.append(table(['Start','Kämpfe','A gewinnt','B gewinnt','Limit'],s.first.map((x,i)=>['Deck '+(i?'B':'A'),x.n,x.w,x.l,x.timeout])),el('p','Alle Prozentwerte beziehen sich auf alle simulierten Kämpfe. Limitfälle bleiben offen; keine echte Spiel-Winrate.'));out.append(split);
    const hist=data.matches.filter(m=>m.mode==='Ranked'&&m.bot===false&&maComplete(m.cards)&&maComplete(m.opponent)&&deckKeyV2(m.cards)===deckKeyV2(rawA)&&deckKeyV2(m.opponent)===deckKeyV2(rawB)),hs=maEmpty();for(const m of hist)maAdd(hs,m);
    out.append(el('p','Realer Archivvergleich (A als eigenes Deck, B als Gegner, gleiche Karten/Talente, Reihenfolge ignoriert): '+hs.w+' S / '+hs.l+' N · '+maPct(maRate(hs))+' · n='+hist.length+'. Keine automatische Kalibrierung.','notice'));
    for(const [i,team] of s.teams.entries()){const b=infoBlock('Deck '+(i?'B':'A')+' · Leistung pro Karte');b.append(table(['Karte / Talent','Ø effektiver Schaden','Ø effektive Heilung','Ø Kills','Überlebt am Ende'],team.map(x=>[name(x.id)+' · '+talentName(x.id,x.slot),fmtV2(x.damage/s.n),fmtV2(x.heal/s.n),fmtV2(x.kills/s.n),maPct(x.survive/s.n)])));out.append(b);}
-   const ex=infoBlock('Beispielkampf #1');ex.append(el('p','Start: Deck A · '+(s.example.winner===null?'Rundenlimit':s.example.winner===0?'A gewinnt':'B gewinnt')+' · kumulierte Werte nach jedem Zug.'),table(['Runde','Am Zug','LP A / B','Lebende A / B','Schaden A / B','Heilung A / B'],s.example.trace.map(x=>[x.round,x.side?'B':'A',x.hp.join(' / '),x.alive.join(' / '),x.damage.join(' / '),x.heal.join(' / ')])));out.append(ex);
+   const ex=infoBlock('Beispielkampf #1');ex.append(el('p','Start: Deck A · '+(s.example.winner===null?'Rundenlimit':s.example.winner===0?'A gewinnt':'B gewinnt')+' · kumulierte Werte nach jedem Zug.'),table(['Runde','Am Zug','LP A / B','Lebende A / B','Schaden A / B','Heilung A / B','Aktivierungen A / B','Spamtons A / B','Overtime-LP-Verlust A / B'],s.example.trace.map(x=>[x.round,x.side?'B':'A',x.hp.join(' / '),x.alive.join(' / '),x.damage.join(' / '),x.heal.join(' / '),x.casts.join(' / '),x.spamtons.join(' / '),x.overtime.join(' / ')])));out.append(ex);
   }catch(e){out.append(el('p',e.message,'notice'));}finally{inputs.forEach(x=>x.disabled=false);run.disabled=false;stop.disabled=true;}
  };
 }

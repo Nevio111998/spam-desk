@@ -67,3 +67,7 @@ Theoretische relative S–D-Tiers aus Einzelprofilen des geladenen Katalogs; opt
 ## Kampflabor 0.15 (Beta)
 
 Lokale, reproduzierbare Kämpfe mit explizit begrenzter Mechanik: LP, Elementresistenzen, Grundfähigkeiten, Abklingzeiten, begrenzte Nutzungen, Treffer/Krit, Elementbonus, einfache Heilung und ausgewählte Passive/feste Talente. Nicht unterstützte Fähigkeiten werden vollständig ausgelassen und angezeigt. Startspieler je Seed-Paar getauscht; 100–2'000 Kämpfe, Abbruch möglich, 19 Runden maximal vor Overtime. Rundenlimit ist kein echter Draw. Keine Tox-Käufe, kein Gelände, keine vollständige Status-/Positionssimulation. Modellannahmen sind im UI angegeben. Quellen: https://metabot.gg/en/spam/mechanics und https://spamgame-wiki.com/en/basics/ (Drittanbieter, nicht für alle Patchregeln bestätigt). Website-only, Sync 2.1.1 unverändert.
+
+## Kampflabor 0.2 (Desk 0.15.1)
+
+Neue Kampfdiagnose unterscheidet Aktivierungen, Treffer, Angriffsschaden und Overtime-Verlust. Overtime und Spamton-Einkommen nach öffentlich dokumentierten Regeln (MetaBot, Client v1.28.1; linearer Overtime-Zuwachs angenommen), Jackpot, Vitalentzug, Max-LP-Zuwachs, ausgewählte Provokation, Resilienz und Abheben. Kein vollständiger Tox-Shop: Jackpot kann überbewertet werden. Max-LP-Anpassung und Statusdauer sind Modellannahmen. Standard 40 Runden inkl. Overtime; 19 Runden optional. Keine Addon-Änderung.
