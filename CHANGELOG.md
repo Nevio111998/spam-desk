@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.13.0 (Sync 2.1.0 unverändert)
+- Optionale offizielle Kartenillustrationen mit Künstlernachweis und sicherem Fallback.
+- Karten-Detailansicht, Resistenzen, Fähigkeiten und Talentbesitz; Seltenheitsfilter.
+- Kartenbilder in Sammlung, SpamDex, eigenen Decks und Optimierer. Keine Bildkopien im Repository, Opt-in nach Prüfung der Nutzungsbedingungen.
+
 ## Desk 0.12.0 (Sync 2.1.0 unverändert)
 - Kombinierte Matchfilter, Deck-/Talent-/Kartenstatistiken, Matchups und Niederlagenvergleich.
 - Stichprobengrössen und Wilson-Intervalle, fehlende Werte nicht als Null behandelt.

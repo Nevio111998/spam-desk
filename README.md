@@ -1,6 +1,6 @@
 # SPAM Desk / SPAM Sync
 
-Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.1.0 (Desk 0.12.0).
+Inoffizielle lokale Browser-Erweiterung für SPAM. Version 2.1.0 (Desk 0.13.0).
 
 ## Installation
 
@@ -51,3 +51,7 @@ Einmaliges Addon-Update erforderlich, um dailyRolls und halfDailyRolls als reduz
 ## Matchanalyse 0.12
 
 Lokale Matchstatistiken, kombinierte Filter, Wilson-Intervalle, getrennte Deck-/Talentgruppen und deskriptive Niederlagenvergleiche. Winrate = Siege / (Siege + Niederlagen). Unbekannte Werte bleiben unbekannt. Keine globale Meta oder MMR-Daten. Kein Addon-Update erforderlich.
+
+## Kartenansicht 0.13
+
+Optionale offizielle Illustrationen über die relativen Artwork-Pfade des lokal importierten Katalogs (spamgame.com/data). Standardmässig deaktiviert. Aktivierung erst nach eigener Prüfung der offiziellen Nutzungsbedingungen. Kein Bildmaterial im Repository. Anonymer CORS-Abruf ohne Referrer; falls der Server dies nicht erlaubt, bleiben Element-Symbole sichtbar. Künstlernachweise aus dem Katalog. Karten-Detaildialog mit Fähigkeiten, Talenten und Resistenzen; Seltenheitsfilter. Sync 2.1.0 bleibt unverändert.
