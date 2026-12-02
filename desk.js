@@ -25,8 +25,8 @@ const MODEL_TURNS=8,MISSION_TURNS=12;
 const heartMap={Feu:'fire',Eau:'water',Nature:'nature',Terre:'earth',Lumiere:'light',Ombre:'shadow'};
 function profileV2(c,slot,skillsById){
  const t=list(c.talents).find(t=>t.slot===slot),hp0=Math.max(0,num(c.hp));let hp=hp0;
- const gen=zeros(),start=zeros(),damageE=zeros(),healE=zeros(),res=Object.fromEntries(ELS.map(e=>[e,num(c.resistances?.[e])]));
- let damage=0,heal=0,control=0,income=num(c.spamton),incomeGrowth=0,vamp=0,aoe=0,teamAmp=0,heartRes=0,lifeGrow=0,revive=0,unknown=0,risks=0,selfCost=0;
+ const gen=zeros(),start=zeros(),damageE=zeros(),splashE=zeros(),healE=zeros(),res=Object.fromEntries(ELS.map(e=>[e,num(c.resistances?.[e])]));
+ let damage=0,splashBase=0,heal=0,control=0,income=num(c.spamton),incomeGrowth=0,vamp=0,aoe=0,teamAmp=0,heartRes=0,lifeGrow=0,revive=0,unknown=0,risks=0,selfCost=0;
  const notes=[],skillList=[...list(c.skills)],talentActs=list(t?.actions);
  if(t?.grantsSkill&&!skillList.some(s=>s.id===t.grantsSkill)){const skill=skillsById.get(t.grantsSkill);if(skill)skillList.push(skill);else{unknown++;notes.push('Talent-Passiv nicht im Katalog auflösbar');}}
  const isConditional=/(solange|wenn |sobald|stirbt|unter |echo|zu Beginn von Zug|jede[sr]? Mal|verwandelt)/i.test(t?.effect||'');
@@ -69,7 +69,7 @@ function profileV2(c,slot,skillsById){
    const plainDamage=x.effect==='damage'||x.effect==='DamageAll',all=x.effect==='DamageAll'||/auf alle gegnerischen Karten|all enemy cards/i.test(text);
    if(x.kind==='damage'&&plainDamage&&!x.percent){
     const n=all?4:1;const value=Math.max(0,v*q*crit*n);
-    damage+=value;if(ELS.includes(e))damageE[e]+=value;
+    damage+=value;if(!all)splashBase+=value;if(ELS.includes(e)){damageE[e]+=value;if(!all)splashE[e]+=value;}
    }else if(x.kind==='heal'&&['healTarget','healCaster','healCasterWithoutElement','healAllPlayerCard','healPVmaxTarget'].includes(x.effect)){
     const value=Math.max(0,(x.percent?hp*v/100:v)*q*crit*(x.effect==='healAllPlayerCard'?4:1));heal+=value;if(ELS.includes(e))healE[e]+=value;
    }else if(x.effect==='AddAllPlayerAttack'||x.effect==='AddAllPlayerAttackRandomTeam'){
@@ -86,7 +86,7 @@ function profileV2(c,slot,skillsById){
  // This is a potential, not a guaranteed target count; explicit all-target attacks are not amplified again.
  const directDamage=damage;const aoePotential=aoe*1.5;
  // Separate direct output from potential splash; use a conservative half-realisation assumption.
- damage*=1+aoePotential*.5;for(const e of ELS)damageE[e]*=1+aoePotential*.5;
+ damage+=splashBase*aoePotential*.5;for(const e of ELS)damageE[e]+=splashE[e]*aoePotential*.5;
  heal+=directDamage*vamp;const avgIncome=income+incomeGrowth*(MODEL_TURNS-1)/2;
  const effHp=ELS.reduce((s,e)=>s+hp*(1+revive)/Math.max(.10,1-clamp(res[e],-100,90)/100),0)/ELS.length+lifeGrow*MODEL_TURNS/2;
  return {id:c.id,slot,hp,baseHp:hp0,effHp,res,damage,heal,control,income:avgIncome,gen,start,farm,damageE,healE,teamAmp,heartRes,unknown,risks,selfCost,notes:[...new Set(notes)],aoe,vamp};
@@ -95,7 +95,7 @@ function deckKeyV2(cards){return cards.map(k=>k.id+':'+(k.slot??k.talent??0)).so
 function historyV2(matches){const map=new Map();for(const m of matches){if(m.mode!=='Ranked'||m.bot===true||m.cards.length!==4||new Set(m.cards.map(k=>k.id)).size!==4||!['Sieg','Niederlage'].includes(m.result))continue;const key=deckKeyV2(m.cards),v=map.get(key)||{w:0,l:0};v[m.result==='Sieg'?'w':'l']++;map.set(key,v);}return map;}
 function scoreDeckV2(p,mode,history,withHistory=false){
  let hp=0,effHp=0,damage=0,heal=0,income=0,control=0,teamAmp=0,heartRes=0,unknown=0,risks=0,farm=0,penalty=0;const g=zeros(),st=zeros(),d=zeros(),h=zeros(),synergyE=zeros(),def=zeros();
- for(const x of p){hp+=x.hp;effHp+=x.effHp;damage+=x.damage;heal+=x.heal;income+=x.income;control+=x.control;teamAmp+=x.teamAmp;heartRes+=x.heartRes;unknown+=x.unknown;risks+=x.risks;penalty+=x.damage*x.selfCost;if(ELS.includes(mode))farm+=x.farm[mode];for(const e of ELS){g[e]+=x.gen[e];st[e]+=x.start[e];d[e]+=x.damageE[e];h[e]+=x.healE[e];def[e]+=x.hp/Math.max(.10,1-clamp(x.res[e]+heartRes*0,-100,90)/100);}}
+ for(const x of p){hp+=x.hp;effHp+=x.effHp;damage+=x.damage;heal+=x.heal;income+=x.income;control+=x.control;teamAmp+=x.teamAmp;heartRes+=x.heartRes;unknown+=x.unknown;risks+=x.risks;penalty+=x.damage*x.selfCost;if(ELS.includes(mode))farm+=x.farm[mode];for(const e of ELS){g[e]+=x.gen[e];st[e]+=x.start[e];d[e]+=x.damageE[e];h[e]+=x.healE[e];def[e]+=x.hp/Math.max(.10,1-clamp(x.res[e],-100,90)/100);}}
  for(const e of ELS){const points=Math.max(0,st[e]+g[e]*(MODEL_TURNS-1)/2);synergyE[e]=.10*points*(d[e]+.5*h[e]);}
  const sy=Object.values(synergyE).reduce((a,b)=>a+b,0),amp=(damage+.5*heal)*teamAmp;
  // Do not stack unverified team-resistance interactions into the HP estimate; show heartRes separately.
@@ -111,7 +111,7 @@ function buildPoolV2(cards,by,locks){const skills=new Map();for(const c of by.va
  const pool=[];for(const k of cards){const c=by.get(k.id);if(!c)continue;const allowed=[...new Set([0,...list(k.talents)])].filter(s=>s===0||list(c.talents).some(t=>t.slot===s));const lock=locked.get(k.id);const slots=lock===undefined||lock===-1?allowed:allowed.filter(s=>s===lock);if(locked.has(k.id)&&!slots.length)throw Error('Fixiertes Talent ist nicht freigeschaltet.');pool.push({id:k.id,locked:locked.has(k.id),profiles:slots.map(s=>profileV2(c,s,skills))});}
  if([...locked.keys()].some(id=>!pool.some(k=>k.id===id)))throw Error('Fixierte Karte nicht im Katalog oder nicht im Besitz.');return pool;}
 async function rankDecksV2(mode,locks,withHistory,onProgress=()=>{}){
- const pool=buildPoolV2(data.cards,byId,locks),fixed=pool.filter(k=>k.locked),free=pool.filter(k=>!k.locked),hist=historyV2(data.matches),results=[];let combinations=0,variants=0;
+ const snapshot=data,fullPool=buildPoolV2(snapshot.cards,byId,[]),pool=buildPoolV2(snapshot.cards,byId,locks),fixed=pool.filter(k=>k.locked),free=pool.filter(k=>!k.locked),hist=historyV2(snapshot.matches),results=[];let combinations=0,variants=0;
  if(fixed.length>4||pool.length<4)throw Error('Mindestens vier verschiedene erkannte Karten erforderlich.');
  // Count exact talent-variant workload before starting. No silent truncation or restricted search.
  const needed=4-fixed.length,dp=Array(needed+1).fill(0);dp[0]=1;for(const k of free)for(let i=needed;i>0;i--)dp[i]+=dp[i-1]*k.profiles.length;
@@ -122,9 +122,9 @@ async function rankDecksV2(mode,locks,withHistory,onProgress=()=>{}){
   for(let i=at;i<=free.length-(needed-chosen.length);i++){chosen.push(free[i]);await enumerate(i+1,chosen);chosen.pop();}}
  await enumerate(0,[]);onProgress(variants,total);
  const allProfiles=pool.flatMap(k=>k.profiles);
- const baseline=data.decks.map(deck=>{const p=deck.cards.map(k=>allProfiles.find(x=>x.id===k.id&&x.slot===k.talent)); // Resolve locked-out talent variants independently for a fair comparison.
+ const baseline=snapshot.decks.map(deck=>{const p=deck.cards.map(k=>allProfiles.find(x=>x.id===k.id&&x.slot===k.talent)); // Resolve locked-out talent variants independently for a fair comparison.
  if(deck.cards.length!==4||new Set(deck.cards.map(k=>k.id)).size!==4)return {name:deck.name,r:null};
- const full=deck.cards.map((k,i)=>p[i]||buildPoolV2(data.cards,byId,[]).find(x=>x.id===k.id)?.profiles.find(x=>x.slot===k.talent));
+ const full=deck.cards.map((k,i)=>p[i]||fullPool.find(x=>x.id===k.id)?.profiles.find(x=>x.slot===k.talent));
  return {name:deck.name,r:full.every(Boolean)?scoreDeckV2(full,mode,hist,withHistory):null};});
  return {results,combinations,variants,baseline};
 }
