@@ -1,7 +1,6 @@
 
 'use strict';
 const KEY='spam.desk.v04';const $=id=>document.getElementById(id);const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);if(cls)n.className=cls;return n};
-const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;const cardId=v=>typeof v==='string'&&UUID.test(v)?v.toLowerCase():'';const num=v=>typeof v==='number'&&Number.isFinite(v)?v:0;const str=(v,max=120)=>typeof v==='string'?v.slice(0,max):'';const list=v=>Array.isArray(v)?v:[];const indices=v=>[...new Set(list(v).filter(x=>Number.isInteger(x)&&x>=0&&x<=3))].sort((a,b)=>a-b);const time=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)?v.slice(0,35):'';
 const aliases={"esprit_feu": "Geist des Feuers", "esprit_eau": "Geist des Wassers", "esprit_nature": "Geist der Natur", "esprit_terre": "Geist der Erde", "esprit_lumiere": "Geist des Lichts", "astry": "Astry", "chef_croac_croac": "Chefkoch Croac-Croac", "baleine_farceuse": "Schelmenwal", "sorciere_pyrokinetique": "Pyrokinetische Hexe", "eclat_du_renard_blanc": "Glanz des weissen Fuchses", "moxilys_la_fredonneuse": "Moxilys, die Summende", "godlur": "Godlur", "felin_errant": "Streunende Katze", "le_heraut_des_cendres": "Herold der Asche", "esprit_ombre": "Geist des Schattens", "shado_fleau_abyssal": "Shado, Abgrundgeissel", "tresoriere": "Schatzmeisterin", "rongeur_nuageux": "Wolkennager", "chimere_brasse_chair": "Fleischschmelz-Chimäre", "arbre_des_mysteres": "Baum der Mysterien", "sylvan_protecteur_de_la_verdure": "Sylvan, Beschützer des Grüns", "dragosaure_celeste": "Himmlischer Dragosaurier", "hibernatus": "Hibernatus", "lums": "Lums", "le_transporteur_sauvage": "Der wilde Transporteur"};
 const baseCatalog=JSON.parse($('catalogData').textContent);let catalog=baseCatalog, byId=new Map();const elementsDE={fire:'Feuer',water:'Wasser',nature:'Natur',earth:'Erde',light:'Licht',shadow:'Schatten',divine:'Äther'};const rarityDE={common:'Gewöhnlich',rare:'Selten',epic:'Episch',legendary:'Legendär',divine:'Göttlich'};
 function setCatalog(c){if(!Array.isArray(c?.cards)||(!c.cards.length&&c!==baseCatalog)||!c.cards.every(x=>cardId(x.id)&&typeof x.name==='string'))throw Error('Ungültiger Kartenkatalog');catalog=c;byId=new Map(c.cards.map(x=>[x.id.toLowerCase(),x]));}setCatalog(baseCatalog);
@@ -9,7 +8,6 @@ function catalogName(id){const c=byId.get(id);return c?(catalog.language==='de'?
 const known={};
 function talentName(id,slot){return slot===0?'Talentlos':byId.get(id)?.talents?.find(t=>t.slot===slot)?.name||'Talent '+slot}
 function detail(c){const d=el('details'),s=el('summary','Fähigkeiten & Talente');d.append(s);for(const a of list(c.abilities))d.append(el('p',`${a.name} · CD ${a.cooldown} · Präzision ${a.precision}% · Krit ${a.critChance}% ×${a.critMultiplier}: ${a.effect}`));for(const a of list(c.skills))d.append(el('p',`${a.name||a.title||a.id}: ${a.effect||a.description||''}`));for(const a of list(c.talents))d.append(el('p',`Talent ${a.slot}: ${a.name} — ${a.effect}`));d.append(el('p','Resistenzen: '+Object.entries(c.resistances||{}).map(([e,v])=>`${elementsDE[e]||e} ${v}%`).join(' · ')));return d;}
-function normalize(raw){if(!raw||!raw.account||!Array.isArray(raw.collection?.userCards))throw Error('Kein offizieller SPAM-Kontoexport erkannt.');const a=raw.account,c=raw.collection;const own=a.accountId; if(typeof own!=='string'||!own)throw Error('Konto-Zuordnung fehlt.');const cards=list(c.userCards).map(x=>({id:cardId(x.card_id),talents:indices(x.card_talent),games:num(x.number_of_games),wins:num(x.number_of_wins),fragments:num(x.elementary_fragments),favorite:x.is_favorite===true})).filter(x=>x.id);const decks=list(c.decks).map(x=>({name:str(x.name),cards:list(x.cards).map(k=>({id:cardId(k.id),talent:num(k.talent)})).filter(k=>k.id),games:num(x.number_of_games),wins:num(x.number_of_wins)}));const matches=extractArchiveMatches(raw);const missions=list(raw.missions?.userMissions).map(m=>({id:cardId(m.mission_id),type:str(m.mission_type,20),progress:num(m.progress),done:m.is_finish===true,end:time(m.end_time)}));return {version:2,generatedAt:time(raw.generatedAt),summary:{level:num(a.level),xp:num(a.xp),crystals:num(a.freeMoney),spam:num(a.premiumMoney),premium:a.isPremiumPass===true,wins:num(a.victories),losses:num(a.defeats),rankedWins:num(a.rankedVictories),rankedLosses:num(a.rankedDefeats),matches:num(a.matches)},cards,decks,matches,missions};}
 let data=null,names={...known},tab='Sammlung',query='',only='all';
 function name(id){return names[id]||catalogName(id)||('Unbekannt · '+id.slice(0,8));}function pct(w,l){return w+l?((100*w/(w+l)).toFixed(1).replace('.',','))+' %':'–'}function date(s){return s?new Date(s).toLocaleString('de-CH'): '–'}function stat(v,t){const n=el('div',undefined,'metric');n.append(el('b',v),el('span',t));return n}function table(headers,rows){const wrap=el('div',undefined,'scroll'),t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(h=>tr.append(el('th',h)));head.append(tr);t.append(head);const body=el('tbody');for(const r of rows){const tr=el('tr');for(const v of r){const td=el('td');if(v instanceof Node)td.append(v);else td.textContent=String(v??'–');tr.append(td)}body.append(tr)}t.append(body);wrap.append(t);return wrap}
 const ELS=['fire','water','nature','earth','light','shadow'];
@@ -60,38 +58,45 @@ $('catalogImport').onclick=()=>$('catalogFile').click();$('catalogFile').onchang
 
 // No independent API request. Observe only the official export explicitly initiated by the user.
 const accountURL='https://spamgame.com/mon-compte';
-$('account').onclick=()=>chrome.tabs.create({url:accountURL});
-async function captureOfficialExport(autoClick=false){
- if(location.origin!=='https://spamgame.com'||!/^\/mon-compte\/?$/.test(location.pathname))return {ok:false,code:'page'};
- const endpoint='https://api.crocodyle.fr/me/export';
- const isExport=(url,method)=>{try{return new URL(url,location.href).href===endpoint&&String(method).toUpperCase()==='GET'}catch{return false}};
- const marker=Symbol.for('spamdesk.capture.active');
- if(window[marker])return {ok:false,code:'busy'};
- window[marker]=true;
- return new Promise(resolve=>{
-  let done=false,timer; const origOpen=XMLHttpRequest.prototype.open,origSend=XMLHttpRequest.prototype.send,origFetch=window.fetch;
-  const tracked=new WeakSet();
-  function finish(result){if(done)return;done=true;clearTimeout(timer);if(XMLHttpRequest.prototype.open===wrappedOpen)XMLHttpRequest.prototype.open=origOpen;if(XMLHttpRequest.prototype.send===wrappedSend)XMLHttpRequest.prototype.send=origSend;if(window.fetch===wrappedFetch)window.fetch=origFetch;delete window[marker];resolve(result)}
-  async function readBody(body){try{if(body instanceof Blob){if(body.size>50*1024*1024)throw Error('size');body=await body.text()}else if(body instanceof ArrayBuffer){if(body.byteLength>50*1024*1024)throw Error('size');body=new TextDecoder().decode(body)}if(typeof body==='string'){if(body.length>50*1024*1024)throw Error('size');body=JSON.parse(body.replace(/^\ufeff/,''))}if(!body||!body.account||!Array.isArray(body.collection?.userCards))throw Error('format');finish({ok:true,body})}catch{finish({ok:false,code:'format'})}}
-  function wrappedOpen(method,url,...rest){const result=origOpen.call(this,method,url,...rest);tracked.delete(this);if(isExport(url,method))tracked.add(this);return result}
-  function wrappedSend(...args){if(tracked.has(this))this.addEventListener('loadend',()=>{if(this.status!==200){finish({ok:false,code:this.status||'network'});return}try{readBody(this.responseType===''||this.responseType==='text'?this.responseText:this.response)}catch{finish({ok:false,code:'format'})}},{once:true});return origSend.apply(this,args)}
-  function wrappedFetch(input,init){const result=origFetch.apply(this,arguments);const url=input instanceof Request?input.url:input;const method=init?.method||(input instanceof Request?input.method:'GET');if(isExport(url,method))result.then(async r=>{if(!r.ok){finish({ok:false,code:r.status});return}try{const size=Number(r.headers.get('content-length'));if(size>50*1024*1024)throw Error('size');await readBody(await r.clone().text())}catch{finish({ok:false,code:'format'})}},()=>finish({ok:false,code:'network'}));return result}
-  timer=setTimeout(()=>finish({ok:false,code:'timeout'}),autoClick?45000:120000);
-  try{XMLHttpRequest.prototype.open=wrappedOpen;XMLHttpRequest.prototype.send=wrappedSend;window.fetch=wrappedFetch}catch{finish({ok:false,code:'setup'});return}
-  if(autoClick){
-   const clean=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
-   const selector='button,[role="button"],input[type="button"],input[type="submit"]';
-   const visible=b=>b.getClientRects().length>0&&getComputedStyle(b).visibility==='visible'&&!b.closest('[hidden],[inert]');
-   const candidates=[...document.querySelectorAll(selector)].filter(b=>visible(b)&&!b.disabled&&b.getAttribute('aria-disabled')!=='true'&&clean(b.innerText||b.value||b.textContent)==='export');
-   const safe=candidates.filter(b=>{let parent=b.parentElement;for(let depth=0;parent&&depth<5;depth++,parent=parent.parentElement){
-    const heading=[...parent.querySelectorAll('h1,h2,h3,h4,h5,h6,p,div,span,strong,label')].some(n=>clean(n.textContent)==='export my data');
-    if(heading&&[...parent.querySelectorAll(selector)].filter(visible).length===1)return true;
-   }return false});
-   if(safe.length!==1){finish({ok:false,code:'button'});return}
-   try{safe[0].click()}catch{finish({ok:false,code:'click'})}
-  }
+
+const isWeb=location.protocol==='https:';
+let bridgePending=null;
+async function acceptSnapshot(s){
+ if(!/^[a-f0-9]{64}$/.test(s?.accountFingerprint||'')||s.data?.version!==2||!Array.isArray(s.data.cards)||!Array.isArray(s.data.matches)||!Array.isArray(s.data.decks)||!Array.isArray(s.data.missions)||!s.data.summary)throw Error('Ungültige Addon-Antwort');
+ const next=s.data,fp=s.accountFingerprint;
+ let added=0;
+ const saved=await archiveChange(old=>{
+  if(old?.accountFingerprint&&old.accountFingerprint!==fp)throw Error('Anderes SPAM-Konto. Vor dem Wechsel Website-Backup erstellen und lokale Website-Daten löschen.');
+  const previous=old?.data,merged=mergeMatches(previous?.matches,next.matches);
+  added=merged.length-(previous?.matches?.length||0);
+  const latest=previous?.generatedAt&&next.generatedAt&&Date.parse(previous.generatedAt)>Date.parse(next.generatedAt)?previous:next;
+  return {data:{...latest,matches:merged},accountFingerprint:fp};
  });
+ data=saved.data;accountFingerprint=fp;return added;
 }
+function webSync(auto){
+ if(bridgePending)return;
+ const controls=['sync','syncManual','import','reset','archiveRestore'].map($);
+ controls.forEach(b=>b.disabled=true);
+ $('status').textContent=auto?'Warte auf SPAM Sync Addon …':'Warte auf Addon. Danach auf der SPAM-Kontoseite Export anklicken.';
+ const finish=()=>{if(!bridgePending)return;clearTimeout(bridgePending.timeout);clearTimeout(bridgePending.detect);bridgePending=null;controls.forEach(b=>b.disabled=false)};
+ bridgePending={finish,detect:setTimeout(()=>{$('status').textContent='Kein Addon erkannt. SPAM Sync 2.0 im bisherigen Ordner installieren, neu laden und diese Seite aktualisieren.';finish()},3000),timeout:setTimeout(()=>{$('status').textContent='Zeitüberschreitung. Bitte erneut versuchen.';finish()},150000)};
+}
+window.addEventListener('message',async e=>{
+ if(!isWeb||e.source!==window||e.origin!==location.origin||e.data?.source!=='spam-sync-v2'||!bridgePending)return;
+ const p=bridgePending;
+ if(e.data.type==='started'){clearTimeout(p.detect);return}
+ if(e.data.type!=='result')return;
+ clearTimeout(p.detect);
+ try{const r=e.data.result;if(!r?.ok)throw Error(r?.error||'Addon nicht erreichbar');
+  const added=await acceptSnapshot(r.snapshot);
+  localStorage.setItem(lastSyncKey,r.stamp||new Date().toISOString());showLastSync();render();
+  $('status').textContent='Synchronisiert: '+data.cards.length+' Karten, '+data.decks.length+' Decks, '+data.matches.length+' archivierte Matches (+'+added+').';
+ }catch(e){$('status').textContent='Sync fehlgeschlagen: '+e.message+' · Bisherige Daten bleiben erhalten.'}
+ finally{p.finish()}
+});
+
+$('account').onclick=()=>isWeb?window.open(accountURL,'_blank','noopener'):chrome.tabs.create({url:accountURL});
 const lastSyncKey=KEY+'.lastSync';
 function showLastSync(){let stamp='';try{stamp=localStorage.getItem(lastSyncKey)||''}catch{}$('lastSync').textContent='Letzter erfolgreicher Sync: '+(stamp?date(stamp):'noch keiner');}
 showLastSync();
@@ -116,8 +121,8 @@ async function synchronize(autoClick){
  }catch(e){$('status').textContent='Sync fehlgeschlagen: '+String(e.message||'Unbekannter Fehler')+' Bisherige Daten bleiben erhalten. Alternativ offiziellen JSON-Import verwenden.'}
  finally{controls.forEach(b=>b.disabled=false);}
 }
-$('sync').onclick=()=>synchronize(true);
-$('syncManual').onclick=()=>synchronize(false);
+$('sync').onclick=()=>isWeb?webSync(true):synchronize(true);
+$('syncManual').onclick=()=>isWeb?webSync(false):synchronize(false);
 
 $('archiveBackup').onclick=()=>{if(!data)return;if(!accountFingerprint){$('status').textContent='Bitte zuerst einmal synchronisieren, damit das Backup dem richtigen Konto zugeordnet werden kann.';return;}download('SPAM-Matcharchiv-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'spamdesk-match-archive',version:1,accountFingerprint,matches:data.matches.map(cleanMatch).filter(Boolean)},null,2),'application/json')};
 $('archiveRestore').onclick=()=>$('archiveFile').click();
@@ -143,4 +148,6 @@ $('catalogCheck').onclick=async()=>{
  finally{catalogBusy=false;$('catalogCheck').disabled=false;$('catalogImport').disabled=false}
 };
 
+$('localAddon').hidden=!isWeb;
+$('siteNote').hidden=!isWeb;
 initialize();
