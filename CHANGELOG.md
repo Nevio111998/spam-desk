@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.32.0
+- Kampf-Optimizer 4.5: separates Finalisten-Turnier (jeder gegen jeden, ohne/mit Tox, beide Startseiten, 24/40/60 Kämpfe je Paarung und Shop). Maximal 15/28/66 Paarungen und 720/2’240/7’920 Zusatzkämpfe. Referenzranking und Favoritenauswahl unverändert.
+- Turnierranking nach Siegen geteilt durch alle Kämpfe, offene Kämpfe kein Sieg für beide; ungültige Zustände oder Aktivierungsabbrüche schliessen die betroffenen Decks vom Turnierranking aus. Zwei Matchup-Matrizen, einzelne Paarungen und separate Seeds im Export. Turnierfehler mit bisheriger Diagnose reproduzierbar.
+- Maximalbudgets 6’000 / 21’184 / 80’496 Kämpfe. Engine 0.7.3 unverändert; 20 gezielte Regressionstests bestanden. Keine unabhängigen externen Testgegner oder reale Kalibrierung.
+
 ## Desk 0.31.0
 - Kampf-Optimizer 4.4: nach Screening und Evolution erhalten bis 12/16/24 vielfältige Kandidaten zusätzliche 12/16/24 Kämpfe je Gegner und Shop (Schnell/Standard/Intensiv). Zusammen 18/24/36 Kämpfe je Zelle, gleich grosse Stichproben für die vertiefte Rangliste. Nur vertieft geprüfte technisch gültige Kandidaten gelangen ins Finale. Eigenes Deck und früherer Favorit als Benchmarks reserviert, höchstens zwei Varianten je Kartenset.
 - Drei disjunkte Seed-Blöcke, gewichtete Zusammenführung der ursprünglichen und zusätzlichen Ergebnisse; finale Seeds unverändert getrennt. JSON enthält refineSeeds, refineFights, refineSelection, refineExtra und refined. Fehlerdiagnose kann zusätzliche Stichprobe reproduzieren; Favoritenimport unterstützt 4.4.
