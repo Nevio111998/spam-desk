@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.28.1
+- Engine 0.7.2 / Kampf-Optimizer 4.1.1: Diagnose-only, Kampfregeln und Sicherheitslimit unverändert. Fehlerhafte Kämpfe erhalten genaue Seed-, Startseiten-, Rundendaten, Cooldown-Ursachen und Limit-Zustand.
+- Import bestehender Optimizer-Berichte 4.1/4.1.1: nur auffällige Zellen erneut simulieren (max. 2’000 Kämpfe), bis 16 vollständige Fehler-Traces, Vergleich mit Original und JSON-Export. Beim Nutzerbericht sind 160 Wiederholungen erforderlich. Kein erneuter kompletter Optimizer-Lauf nötig.
+- 15 gezielte Regressionstests bestanden, inklusive synthetischer 100%-Echo-Schleife und Trace-/Nontrace-Gleichheit; reale Fehlerursache noch nicht reproduziert.
+
 ## Desk 0.28.0
 - Kampf-Optimizer 4.1: evolutionäre Kandidatensuche nach dem bisherigen Screening. Bis drei Generationen mit je zwölf neuen Decks, Karten-/Talent-/Positionsmutation, Kreuzung, zufällige Kandidaten; Elternwahl anhand simuliertem Score, unveränderte Elite, Besitz und Fixierungen bleiben erhalten.
 - Finale 40 statt 24 Kämpfe je Gegner/Shop; bestes technisch gültiges gespeichertes Deck als Benchmark reserviert, disjunkte Finalseeds. Generationsübersicht, Abstammung und Karten-/Talentnamen im JSON. Bis 8'640 Kämpfe, 14 gezielte Regressionstests; Engine 0.7.1 unverändert. Keine reale Kalibrierung.
