@@ -1,3 +1,9 @@
+## 0.34.0 – Tox-Shop-Verbesserung
+
+- Engine 0.7.4 / Kampf-Optimizer 4.6.2: unterschiedliche Shopangebote, dokumentierte Glückstabelle bis 50, Casino, Schnäppchen, Magische Münze.
+- Reroll-Nutzen abhängig von erreichbarer Seltenheit, Budget und vorhandenen Angeboten; Kauf-/Sparheuristik verbessert, Trace erweitert.
+- Kein vollständiger 1.32-Shop; keine Addon-Änderung.
+
 ## 0.33.2 – Gegnerpool und Modellwahl
 
 - Kampf-Optimizer als Standard; importierter Pool aktiviert Kampfmodell und ausreichendes Suchbudget automatisch.
