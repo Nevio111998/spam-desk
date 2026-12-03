@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.33.0
+- Kampf-Optimizer 4.6: lokaler, freigabebasierter Ranked-Meta-JSON-Import mit exaktem Patch, Zeitraum, Rangbereich, Quellenlink, Deckauftritten und Karten-/Talentvalidierung; kein Scraping oder automatischer Drittanbieterabruf. Vorlage und Karten-/Talent-ID-Liste exportierbar.
+- Eigener Meta-Modus wählt bis 5/8/12 häufigste modellierbare importierte Deckvarianten unabhängig vom eigenen Besitz, ohne synthetische Auffüllung. Gewichte nach beobachteten Deckauftritten innerhalb des abgedeckten Pools; Abdeckung und unbekannte Talente/Positionen ausgewiesen. Score 70% gewichteter Mittelwert (Shop-Szenarien gleich gewichtet), 30% schlechteste Zelle; gewichtete Shop-Ergebnisse separat. Turnier im Meta-Modus deaktiviert; Standard-Modus bleibt erhalten.
+- Engine 0.7.3 unverändert, 21 gezielte Tests bestanden. Importdaten vom Nutzer bestätigt, nicht unabhängig verifiziert; reale Meta-Daten, API-Freigabe, Holdout-Gegner und Kalibrierung offen. Snapshot lokal im Browser, nicht im Archiv-Backup.
+
 ## Desk 0.32.0
 - Kampf-Optimizer 4.5: separates Finalisten-Turnier (jeder gegen jeden, ohne/mit Tox, beide Startseiten, 24/40/60 Kämpfe je Paarung und Shop). Maximal 15/28/66 Paarungen und 720/2’240/7’920 Zusatzkämpfe. Referenzranking und Favoritenauswahl unverändert.
 - Turnierranking nach Siegen geteilt durch alle Kämpfe, offene Kämpfe kein Sieg für beide; ungültige Zustände oder Aktivierungsabbrüche schliessen die betroffenen Decks vom Turnierranking aus. Zwei Matchup-Matrizen, einzelne Paarungen und separate Seeds im Export. Turnierfehler mit bisheriger Diagnose reproduzierbar.
