@@ -9,19 +9,23 @@ const PatchAnalysis=(()=>{
  const stable=v=>v===undefined?'__missing__':v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(stable).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}'):JSON.stringify(v);
  const same=(a,b)=>stable(a)===stable(b);
  const cosmetics=new Set(['artwork','thumbnail','styles','lore','icon','decoration','number','slug','artist']);
- function numericDirection(path,a,b){if(typeof a!=='number'||typeof b!=='number'||!Number.isFinite(a)||!Number.isFinite(b)||a===b)return null;
+ function numericDirection(path,a,b,meta){if(typeof a!=='number'||typeof b!=='number'||!Number.isFinite(a)||!Number.isFinite(b)||a===b)return null;
   const leaf=path.at(-1),scope=path[0],delta=Math.sign(b-a);
   if(scope==='card'&&(leaf==='hp'||leaf==='spamton'||path[1]==='resistances'))return delta;
   if(scope==='ability'&&['cooldown','initialCooldown','spamtonCost','cost'].includes(leaf))return -delta;
   if(scope==='ability'&&['precision','critChance','critMultiplier','cooldownResetChance'].includes(leaf))return delta;
+  if(scope==='ability'&&['min','max'].includes(leaf)&&meta.actionDirection===1)return delta;
   return null;}
  function changes(a,b,path,out,meta){if(same(a,b))return;
+  if(path[0]==='ability'&&path[1]==='actions'&&path.length===3&&a&&b&&typeof a==='object'&&typeof b==='object'){
+   const safe=new Set(['damage','DamageAll','healTarget','healCaster','healCasterWithoutElement','healAllPlayerCard','AddAllPlayerAttack','AddAllPlayerAttackRandomTeam']);const strip=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!['min','max'].includes(k)));meta={...meta,actionDirection:safe.has(a.effect)&&same(strip(a),strip(b))&&[a.min,a.max,b.min,b.max].every(v=>typeof v==='number'&&v>=0)?1:null};
+  }
   const ao=a!==null&&typeof a==='object',bo=b!==null&&typeof b==='object';
   if(ao&&bo&&Array.isArray(a)===Array.isArray(b)){
    const keys=Array.isArray(a)?Array.from({length:Math.max(a.length,b.length)},(_,i)=>i):[...new Set([...Object.keys(a),...Object.keys(b)])].sort();
    for(const key of keys)changes(a[key],b[key],[...path,key],out,meta);return;
   }
-  out.push({...meta,path:path.join('.'),before:a===undefined?null:a,after:b===undefined?null:b,beforePresent:a!==undefined,afterPresent:b!==undefined,direction:numericDirection(path,a,b),kind:path.at(-1)==='name'||['effect','effectRich','description','descriptionRich'].includes(path.at(-1))?'text':'value'});
+  out.push({...meta,path:path.join('.'),before:a===undefined?null:a,after:b===undefined?null:b,beforePresent:a!==undefined,afterPresent:b!==undefined,direction:numericDirection(path,a,b,meta),kind:path.at(-1)==='name'||['effect','effectRich','description','descriptionRich'].includes(path.at(-1))?'text':'value'});
  }
  function keyed(xs,key){const seen=new Map(),out=new Map();for(const [i,x] of arr(xs).entries()){const k=String(key(x,i)),n=seen.get(k)||0;seen.set(k,n+1);out.set(JSON.stringify([k,n]),x);}return out;}
  function groups(a,b,scope,key,out){const old=keyed(a,key),next=keyed(b,key);for(const k of new Set([...old.keys(),...next.keys()])){
