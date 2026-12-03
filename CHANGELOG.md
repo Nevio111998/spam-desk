@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.20.0
+- Sammlungsstrategie: gesamter Katalog, fehlende Basiskarten und Talente, statische Einzelersetzung und ausgewählte Robustheitstests.
+- Kaufprioritäten für exportierte Angebote, Budgetreserve, Vielseitigkeit und JSON-Bericht. Kein automatischer Kauf.
+
 ## Desk 0.19.0
 - Deck-Vergleich: zwei/drei Decks aus Sammlung, Empfehlungen oder freien Kombinationen; 48/240 identische Druckmodell-Szenarien je Deck.
 - Schaden/Überleben/Elemente als Verlaufskurven, Robustheit, Economy, Kartenbeiträge, Abdeckung, getrennte echte Ranked-Historie und JSON-Export.
