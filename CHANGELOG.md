@@ -1,5 +1,8 @@
 # Changelog
 
+## Desk 0.23.1
+- Engine 0.5.1: zusätzliche katalogbasierte Talent-Trigger nach Talent-ID (Krit/Präzision, Heilung, Tod, Echo, Spamtons und Resistenzen); Incisif wirkt auf das eigene Team. Resistenzänderungen begrenzt, LP-/Max-LP-Effekte korrigiert, globaler Krit-Effekt unterscheidet beide Teams. Weitere Sondertalente und Shop bleiben offen.
+
 ## Desk 0.23.0 (Entwicklungsstand)
 - Ereignis-Engine 0.5: Grundschaden/Heilung vor Elementmultiplikator, unmittelbares Echo/Reset/Avenger, erneute Bereitschaft nach Cooldown-Reduktion, 256-Aktivierungen-Sicherheitslimit mit separatem offenen Ergebnis.
 - Fehlende-LP-Schaden: historische 50%-Annahme ausdrücklich unvollständig; Gift speichert Max-LP bei Vergiftung, Freeze-Ende für eigene/gegnerische Seite getrennt, korrigierte teamweite Krit-Effekte und teilweise Resistenzaktionen.
