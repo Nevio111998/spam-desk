@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.23.0 (Entwicklungsstand)
+- Ereignis-Engine 0.5: Grundschaden/Heilung vor Elementmultiplikator, unmittelbares Echo/Reset/Avenger, erneute Bereitschaft nach Cooldown-Reduktion, 256-Aktivierungen-Sicherheitslimit mit separatem offenen Ergebnis.
+- Fehlende-LP-Schaden: historische 50%-Annahme ausdrücklich unvollständig; Gift speichert Max-LP bei Vergiftung, Freeze-Ende für eigene/gegnerische Seite getrennt, korrigierte teamweite Krit-Effekte und teilweise Resistenzaktionen.
+- Vollständiger lokaler Katalog-Audit über alle Karten und Talentvarianten, optionales Arena-Gelände, strategische Zielwahl (Beta), Treffer-/Heilprotokoll mit Ziel und LP. Kein vollständiges Ranked-Modell, Shop weiter eingeschränkt.
+
 ## Desk 0.22.0
 - Kampflabor: beidseitige Ereignis-Engine 0.4, dynamische Kartenwerte, Status und Todestrigger, ausführlicheres Protokoll, 40 Runden standardmässig, optional historisches Tox-Teilszenario. Engine 0.3 bleibt verfügbar.
 
