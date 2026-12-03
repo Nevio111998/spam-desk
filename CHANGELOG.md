@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.27.1
+- Kampf-Optimizer 4.0.1: grosse Sammlungen ohne Kartenfixierung. Bis 30'000 Talentvarianten exakte Vorauswahl, darüber deterministische Beam-Suche mit 48 Teilkandidaten und höchstens zwei Talentvarianten je Teil-Kartenset. Alle zugelassenen Karten-/Talentprofile werden berücksichtigt, aber nicht alle Kombinationen. Suchumfang, theoretischer Suchraum und Fortschritt sichtbar und im JSON. Alte Modelle behalten ihre bisherigen Grenzen.
+- Regressionstest für 1'462'240 theoretische Talentvarianten, Fixierungen, Reproduzierbarkeit und Abbruch. Kampf-Engine unverändert.
+
 ## Desk 0.27.0
 - Experimenteller Kampf-Optimizer 4.0 als zusätzliches Bewertungsmodell: statische Vorauswahl bis 24 Kartensets und bis acht passende gespeicherte Decks; drei bis fünf feste Referenzgegner aus eigenen Decks, bestätigtem menschlichem Ranked-Archiv und synthetischen Katalog-Archetypen.
 - Gepaarte Startspieler, adaptive Kampf-KI, Kontroll- und Shop-Szenarien, acht Screening- und 24 Finalkämpfe pro Gegner/Shop, maximal acht Finalisten mit getrennten Seeds. Score 70 % Mittelwert + 30 % schlechteste Zelle. Offene Fälle keine Siege; ungültige Endzustände und Aktivierungslimits schliessen Rangwertung aus. Matchup-Tabelle, Modelllücken, JSON-Export und Übergabe an Kampflabor. Zwölf gezielte Regressionstests; Engine bleibt 0.7.1, keine reale Kalibrierung.
