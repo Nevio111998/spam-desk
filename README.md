@@ -124,3 +124,7 @@ Neue Engine: Grundboni vor Elementsystem, fehlende-LP-Bonusschaden separat (hist
 ## Desk 0.23.1 – Talentereignisse
 
 Engine 0.5.1 verarbeitet 20 zusätzliche Talenttypen über explizite Ereignisse statt Übersetzungs-Regex; genaue Triggergranularität, Reihenfolge und Grenzfälle bleiben Modellannahmen. Transformationen, zufällige Slot-Ersetzungen, Spezialkonter und vollständiger Shop sind nicht abgeschlossen. Keine reale Winrate.
+
+## Desk 0.23.2 – Spezialereignisse und Diagnose
+
+Engine 0.5.2 trennt zufällige Ziele von zufälligen Elementen; zusätzliche Start-/Zug-Talente und einmalige Phönix-Rückgabe, LP-Transfer sowie Spamton-Trigger. Der Beispielkampf kann als JSON mit Zustands-Snapshots exportiert werden. Zufällige Transformationen, Slot-Ersetzungen, Spezialkonter, Shop und Zielwahl für freie Zielaktionen sind weiterhin nicht vollständig serververifiziert. Der Export ist ein Modellprotokoll, kein Replay des Spiels.
