@@ -1,3 +1,8 @@
+## 0.33.1 – Manueller Gegnerbenchmark
+
+- Separater lokaler Benchmark-Import mit 3–12 selbst zusammengestellten Decks, gleich gewichtet; keine vorgetäuschte Ranked-Statistik.
+- Optimizer 4.6.1; Engine 0.7.3 unverändert.
+
 # Changelog
 
 ## Desk 0.33.0
