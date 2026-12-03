@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.26.0
+- Engine 0.7.1: Robustheitsprüfung im Kampflabor über drei Seed-Blöcke und gepaarte Startspieler, gemeinsame Seeds für Strategie-/Shop-Szenarien, konservative Monte-Carlo-Intervalle, Startvorteil und Seed-Spanne, Zustandstests und A/B-Tausch-Diagnose.
+- JSON-Validierungsbericht mit Einzelresultaten, Einstellungen, Modelllücken und getrenntem Archivvergleich. Laufzeitlücken auch ohne Trace erfasst. Elf gezielte Regressionstests; keine reale Kalibrierung oder Optimizer-Anbindung.
+
 ## Desk 0.25.0
 - Engine 0.7: erweitertes, ausdrücklich historisches Tox-Shop-Szenario mit 95 Varianten in 34 Familien, bekannten Preisänderungen für Spamland/Bomba, Glück, Rerolls, Skip, gemeinsamen Szenario-Banns und Slot-Ersatz. Kaufheuristik wägt Team-/Kartennutzen gegen Slot- und Spamton-Kosten ab; Jackpot beeinflusst Sparentscheidungen.
 - Shop-Option, Angebots-/Kaufprotokoll, Reroll-/Skip-Zähler und JSON-Einstellungen; Kontrolltest und vorheriges Teilszenario bleiben erhalten. Kein vollständig verifizierter Shop für 1.32. Zehn gezielte Kampf-Regressionstests.
