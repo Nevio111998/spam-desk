@@ -128,3 +128,7 @@ Engine 0.5.1 verarbeitet 20 zusätzliche Talenttypen über explizite Ereignisse 
 ## Desk 0.23.2 – Spezialereignisse und Diagnose
 
 Engine 0.5.2 trennt zufällige Ziele von zufälligen Elementen; zusätzliche Start-/Zug-Talente und einmalige Phönix-Rückgabe, LP-Transfer sowie Spamton-Trigger. Der Beispielkampf kann als JSON mit Zustands-Snapshots exportiert werden. Zufällige Transformationen, Slot-Ersetzungen, Spezialkonter, Shop und Zielwahl für freie Zielaktionen sind weiterhin nicht vollständig serververifiziert. Der Export ist ein Modellprotokoll, kein Replay des Spiels.
+
+## Desk 0.23.3 – Spezialtalente und Slot-Ereignisse
+
+Engine 0.5.3 verwendet aus Katalog 1.32 belegte Zugnummern 6/8, Elementaratem (30 Schaden, eigener Elementtyp, CD 1), Evolution bei 75/50/25 Prozent LP, 10 Prozent Heilungsumkehr und einmalige Revitalisierung in Zug 1–20. Modellstrategien (keine belegten Serverregeln): bei Slot-Ersatz freien Slot bevorzugen, sonst letzten Passiv- bzw. Fähigkeitsslot; Evolution erhöht je Schwelle die Seltenheit relativ zum ursprünglichen Passiv, sofern im geladenen Katalog verfügbar; Revitalisierung bei höchstens 50 Prozent LP, Horn maximiert den unmittelbaren LP-Vorteil, Mysterium wird aus dem verfügbaren Passivpool gezogen. Diese Annahmen erscheinen als Modelllücken. Spezialkonter, Anticipation, zufälliger Angriff ab Zug 6, Nebel, Transformationen, Shop und Replay-Validierung bleiben offen. Kein vollständiges Ranked-Modell.

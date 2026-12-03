@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.23.3
+- Engine 0.5.3: sechs weitere Talenttypen mit zeitgesteuertem Slot-Ersatz (Bomba/Immunität/Elementaratem), LP-abhängiger Evolution ursprünglicher Passive, 10%-Heilungsumkehr bei direkten gegnerischen Angriffen und einmaliger Revitalisierung.
+- Horn-Fähigkeiten setzen LP auf einen Zielprozentsatz; Immunitäts- und Mysterium-Slotaktionen modelliert. Freie Ziel-/Slotwahl, Seltenheitsübergänge und Triggergrenzen bleiben ausdrücklich approximiert. Sieben gezielte Kampf-Regressionstests einschliesslich neuer Szenarien.
+
 ## Desk 0.23.2
 - Engine 0.5.2: getrennte Zufallsziehung für Ziel und Element, 10 weitere Talentereignisse (Einkommen, Start-/Zugbeginn, Phönix, Präzision), Racket je effektivem Treffer statt pauschal je Fähigkeit, Max-LP-Transfer und Unterscheidung LP/Max-LP. Triggergranularität und Transferrandfälle bleiben Modellannahmen.
 - Beispielkampf als lokaler JSON-Export mit Decks, Einstellungen, Abdeckung, Kartenstatus, LP, Elementboni, Cooldowns, Tox und Ereignissen. Keine Kontodaten im Export.
