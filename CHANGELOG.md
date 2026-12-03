@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.28.0
+- Kampf-Optimizer 4.1: evolutionäre Kandidatensuche nach dem bisherigen Screening. Bis drei Generationen mit je zwölf neuen Decks, Karten-/Talent-/Positionsmutation, Kreuzung, zufällige Kandidaten; Elternwahl anhand simuliertem Score, unveränderte Elite, Besitz und Fixierungen bleiben erhalten.
+- Finale 40 statt 24 Kämpfe je Gegner/Shop; bestes technisch gültiges gespeichertes Deck als Benchmark reserviert, disjunkte Finalseeds. Generationsübersicht, Abstammung und Karten-/Talentnamen im JSON. Bis 8'640 Kämpfe, 14 gezielte Regressionstests; Engine 0.7.1 unverändert. Keine reale Kalibrierung.
+
 ## Desk 0.27.1
 - Kampf-Optimizer 4.0.1: grosse Sammlungen ohne Kartenfixierung. Bis 30'000 Talentvarianten exakte Vorauswahl, darüber deterministische Beam-Suche mit 48 Teilkandidaten und höchstens zwei Talentvarianten je Teil-Kartenset. Alle zugelassenen Karten-/Talentprofile werden berücksichtigt, aber nicht alle Kombinationen. Suchumfang, theoretischer Suchraum und Fortschritt sichtbar und im JSON. Alte Modelle behalten ihre bisherigen Grenzen.
 - Regressionstest für 1'462'240 theoretische Talentvarianten, Fixierungen, Reproduzierbarkeit und Abbruch. Kampf-Engine unverändert.
