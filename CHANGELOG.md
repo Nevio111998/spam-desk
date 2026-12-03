@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.18.0
+- Patch-Analyse: versionierter Katalogvergleich, lokale Historie, Buff-/Nerf-Hinweise, Fähigkeiten, Talente, Passive und Tox-/Regelglossar.
+- Eigene Karten und betroffene Decks, statischer Modellvergleich, JSON-Bericht. Historische Versionen verändern aktiven Katalog nicht.
+
 ## Desk 0.17.1
 - Robustheitsmodell 3.1: einzelne Zufallsereignisse, dynamische Kritwerte, effektive Vampirheilung, Kartenverlust, Trigger und Elementmotoren.
 - 48 synthetische Druckszenarien je vorausgewähltem Deck, Mittelwert/P20/P80/SD/CV, sichtbare nicht abgedeckte Mechaniken. Keine echte Winrate.

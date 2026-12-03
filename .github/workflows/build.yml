@@ -15,12 +15,12 @@ jobs:
           node-version: '22'
       - run: node --test tests/*.test.cjs
       - run: |
-          for f in model.js archive.js capture.js background.js bridge.js catalog.js desk.js; do node --check "$f"; done
+          for f in model.js archive.js capture.js background.js bridge.js catalog.js patch.js desk.js; do node --check "$f"; done
       - name: Package extension
         run: |
           version=$(node -p "require('./manifest.json').version")
           mkdir -p dist
-          zip -j "dist/SPAM-Sync-v${version}.zip" manifest.json index.html model.js archive.js capture.js background.js bridge.js catalog.js desk.js README.md CHANGELOG.md
+          zip -j "dist/SPAM-Sync-v${version}.zip" manifest.json index.html model.js archive.js capture.js background.js bridge.js catalog.js patch.js desk.js README.md CHANGELOG.md
       - uses: actions/upload-artifact@v4
         with:
           name: SPAM-Sync
