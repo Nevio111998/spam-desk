@@ -114,3 +114,9 @@ Performance startet mit allen Partien und Gegnern, inklusive unbekanntem Botstat
 ## Kampflabor 0.4 (Desk 0.22)
 
 Neue beidseitige Ereignis-Engine; klassische 0.3 weiterhin auswählbar. Dynamische LP, Krit, Präzision, Elementboni, Einzelzufall, Kosten, Wahl, Status, Einfrieren/Eisbruch, Todestrigger, Phönix, Vampirismus, Gift, Reflexion, Erosion, Immunität (Nebeneffekte), Wiederbelebung und weitere katalogisierte Aktionen. Vollständige Ausführung nicht garantiert: unklare Spezialeffekte in Abdeckung, Ziel-/Timing-/Overtime-Annahmen, begrenzter Mysterium-Pool, keine aktuelle vollständige Tox-Tabelle. Standard 40 Runden, Shop aus, optional altes Teilmodell. Keine echte Winrate oder Kalibrierung. Bestehende Optimierermodelle unverändert.
+
+## Desk 0.23.0 – Battle Engine 0.5 (Entwicklungsstand)
+
+Audit des privaten 1.32-Exports: 151 Karten, 245 aktive Fähigkeiten, 123 ursprüngliche Passive, 453 Talentzuordnungen, 51 unterschiedliche aktive und 55 Talent-Aktionscodes. Kein Katalog oder Kontodaten im Repo. Der lokale Audit prüft alle Karten und Slots einzeln und weist bekannte Compilerlücken aus; er beweist keine Serverparität.
+
+Neue Engine: Grundboni vor Elementsystem, fehlende-LP-Bonusschaden separat (historische 50%-Annahme, siehe https://codex-spam.com/en/card/rongeur_nuageux/ und https://metabot.gg/en/spam/cards/aleera-nightmare-eater), Echo/Reset sofort, erneute Bereitschaft nach Cooldown-Reduktion, Gift-Snapshot, getrennte Freeze-Endzeitpunkte, Zielprotokoll, Arena-Gelände und strategische Zielwahl. Mechanikreferenz (älterer Client): https://metabot.gg/en/spam/mechanics ; Patch 1.32: https://steamdb.info/patchnotes/27092980/ . 256 Aktionen pro Zug sind ein technischer Sicherheitsabbruch, keine Spielregel. Unvollständige Talent-/Aktionscode-Ausführung, Shop-Preise und -Verteilung, KI-Planung, exakte Schadens-/Statustrigger, Reihenfolge, Overtime und reale Replay-Validierung bleiben offen. Optimizer noch nicht mit Engine 0.5 verbunden.
