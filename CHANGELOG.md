@@ -1,3 +1,9 @@
+## 0.35.0 – Ranked-Optimizer 4.7
+
+- Ranked-Suche mit 100 % Tox-Shop; Kontrolle ohne Shop nur im Finale, nicht gewertet.
+- Worst-Case und technische Rangzulassung nur aus gewerteten Shop-Kämpfen; getrennte Kontrollstatistik und Exportmetadaten.
+- Engine 0.7.4 unverändert.
+
 ## 0.34.0 – Tox-Shop-Verbesserung
 
 - Engine 0.7.4 / Kampf-Optimizer 4.6.2: unterschiedliche Shopangebote, dokumentierte Glückstabelle bis 50, Casino, Schnäppchen, Magische Münze.
