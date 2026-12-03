@@ -110,3 +110,7 @@ Neuer Tab mit echten Archivdaten: standardmässig bestätigte menschliche Ranked
 
 ### 0.21.1
 Performance startet mit allen Partien und Gegnern, inklusive unbekanntem Botstatus. Decktests zeigen alle passenden Ranked-Partien als Hauptwert und trennen Gegnerstatus zusätzlich. Kein Botstatus wird geraten.
+
+## Kampflabor 0.4 (Desk 0.22)
+
+Neue beidseitige Ereignis-Engine; klassische 0.3 weiterhin auswählbar. Dynamische LP, Krit, Präzision, Elementboni, Einzelzufall, Kosten, Wahl, Status, Einfrieren/Eisbruch, Todestrigger, Phönix, Vampirismus, Gift, Reflexion, Erosion, Immunität (Nebeneffekte), Wiederbelebung und weitere katalogisierte Aktionen. Vollständige Ausführung nicht garantiert: unklare Spezialeffekte in Abdeckung, Ziel-/Timing-/Overtime-Annahmen, begrenzter Mysterium-Pool, keine aktuelle vollständige Tox-Tabelle. Standard 40 Runden, Shop aus, optional altes Teilmodell. Keine echte Winrate oder Kalibrierung. Bestehende Optimierermodelle unverändert.

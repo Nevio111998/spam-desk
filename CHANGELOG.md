@@ -1,5 +1,8 @@
 # Changelog
 
+## Desk 0.22.0
+- Kampflabor: beidseitige Ereignis-Engine 0.4, dynamische Kartenwerte, Status und Todestrigger, ausführlicheres Protokoll, 40 Runden standardmässig, optional historisches Tox-Teilszenario. Engine 0.3 bleibt verfügbar.
+
 ## Desk 0.21.1
 - Performance: standardmässig alle Partien und Gegner; Decktests zählen unbekannten Botstatus im Gesamtergebnis mit.
 
