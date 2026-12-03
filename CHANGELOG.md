@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.23.2
+- Engine 0.5.2: getrennte Zufallsziehung für Ziel und Element, 10 weitere Talentereignisse (Einkommen, Start-/Zugbeginn, Phönix, Präzision), Racket je effektivem Treffer statt pauschal je Fähigkeit, Max-LP-Transfer und Unterscheidung LP/Max-LP. Triggergranularität und Transferrandfälle bleiben Modellannahmen.
+- Beispielkampf als lokaler JSON-Export mit Decks, Einstellungen, Abdeckung, Kartenstatus, LP, Elementboni, Cooldowns, Tox und Ereignissen. Keine Kontodaten im Export.
+
 ## Desk 0.23.1
 - Engine 0.5.1: zusätzliche katalogbasierte Talent-Trigger nach Talent-ID (Krit/Präzision, Heilung, Tod, Echo, Spamtons und Resistenzen); Incisif wirkt auf das eigene Team. Resistenzänderungen begrenzt, LP-/Max-LP-Effekte korrigiert, globaler Krit-Effekt unterscheidet beide Teams. Weitere Sondertalente und Shop bleiben offen.
 
