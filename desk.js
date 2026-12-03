@@ -697,15 +697,15 @@ function acqAlternatives(candidate,profile,cores,mode,score=v3Score){
  for(const core of cores){const prev=core.p,existing=prev.findIndex(x=>x.id===candidate.id);
   for(const i of existing>=0?[existing]:prev.map((_,i)=>i)){
    const p=prev.slice();p[i]=profile;if(new Set(p.map(x=>x.id)).size!==4)continue;
-   const r=score(p,mode,new Map(),false);evaluated++;const key=deckKeyV2(p),entry={p,score:r.score,removed:{id:prev[i].id,slot:prev[i].slot},core:core.name,coreScore:core.score,coreDelta:r.score-core.score};
+   const r=score(p,mode,new Map(),false);evaluated++;const key=p.map(x=>x.id+':'+x.slot).join('|'),entry={p,score:r.score,removed:{id:prev[i].id,slot:prev[i].slot},core:core.name,coreScore:core.score,coreDelta:r.score-core.score};
    if(entry.coreDelta>1e-8)improved.add(core.key);
    const old=found.get(key);if(!old||entry.coreDelta>old.coreDelta)found.set(key,entry);
   }
  }
- const sorted=[...found.values()].sort((a,b)=>b.score-a.score||deckKeyV2(a.p).localeCompare(deckKeyV2(b.p)));return {best:sorted[0]||null,alternatives:sorted.slice(0,ACQ_VARIANTS),improvedCores:improved.size,distinctDecks:found.size,evaluated};
+ const sorted=[...found.values()].sort((a,b)=>b.score-a.score||deckKeyV2(a.p).localeCompare(deckKeyV2(b.p)));return {best:sorted[0]||null,alternatives:sorted.slice(0,ACQ_VARIANTS),improvedCores:improved.size,distinctDecks:new Set(sorted.map(x=>deckKeyV2(x.p))).size,evaluated};
 }
 function acqDelta(next,baseline){return {delta:next-baseline,percent:baseline>0?100*(next-baseline)/baseline:null};}
-function acqBudget(summary,reserves){const available=v=>Number.isFinite(v)&&v>=0?v:null;return Object.fromEntries(['crystals','spam'].map(k=>{const balance=available(summary?.[k]),reserve=Number(reserves[k]);if(balance===null||!Number.isFinite(reserve)||reserve<0)return [k,null];return [k,Math.max(0,balance-reserve)];}));}
+function acqBudget(summary,reserves){const available=v=>Number.isFinite(v)&&v>=0?v:null;return Object.fromEntries(['crystals','spam'].map(k=>{const balance=available(summary?.[k]),reserve=Number(reserves[k]);if(balance===null||reserves[k]==null||String(reserves[k]).trim()===''||!Number.isFinite(reserve)||reserve<0)return [k,null];return [k,Math.max(0,balance-reserve)];}));}
 function acqOfferDecision(g,o,kind,assessment,budget,now=Date.now()){
  const state=shopOfferState(g,now);if(state!=='Unbenutzt · im Spiel prüfen')return state;
  if(!['card','talent'].includes(kind))return kind==='duplicate'?'Bereits vorhanden – für Deckstärke sparen':'Nicht als einzelner Kauf bewertbar';
@@ -720,7 +720,7 @@ function acqOfferDecision(g,o,kind,assessment,budget,now=Date.now()){
 async function acqResearch(snapshot,by,mode,target,check=()=>{},progress=()=>{}){
  const own=new Map(snapshot.cards.map(k=>[k.id,k])),skills=new Map();for(const c of by.values())for(const s of list(c.skills))if(s.id)skills.set(s.id,s);
  const cores=[],seen=new Set(),errors=[],compiled=new Map(),cache=new Map();
- const add=(p,name)=>{if(p.length!==4||!p.every(Boolean)||new Set(p.map(x=>x.id)).size!==4)return;const key=deckKeyV2(p);if(seen.has(key))return;seen.add(key);cores.push({key,p,name,score:v3Score(p,mode,new Map(),false).score});};
+ const add=(p,name)=>{if(p.length!==4||!p.every(Boolean)||new Set(p.map(x=>x.id)).size!==4)return;const key=p.map(x=>x.id+':'+x.slot).join('|');if(seen.has(key))return;seen.add(key);cores.push({key,p,name,score:v3Score(p,mode,new Map(),false).score});};
  if(target==='all'){
   const initial=await rankDecksV3(mode,[],false,(n,total)=>progress('baseline',n,total),()=>{check();return false;},ACQ_CORES);check();
   initial.results.forEach((x,i)=>add(x.p,'Optimierer 3.0 #'+(i+1)));initial.baseline.forEach(x=>{if(x.r)add(x.r.p,x.name||'Gespeichertes Deck');});
