@@ -1510,7 +1510,7 @@ async function b4Validate(a,b,opts,onProgress=()=>{},cancel=()=>false){
 // Battle optimizer: bounded, two-stage search, fixed references, independent final seeds.
 const B4_OPT_VERSION='4.3',B4_OPT_SHORTLIST=24,B4_OPT_FINALISTS=8,B4_OPT_MAX_SAVED=8,B4_OPT_BEAM=48,B4_OPT_EXACT_LIMIT=30000,B4_OPT_GENERATIONS=3,B4_OPT_CHILDREN=12;
 const B4_OPT_PRESETS=Object.freeze({quick:Object.freeze({label:'Schnell',refs:5,shortlist:16,beam:32,generations:1,children:8,screen:6,final:24,finalists:6}),standard:Object.freeze({label:'Standard',refs:8,shortlist:24,beam:48,generations:3,children:12,screen:8,final:40,finalists:8}),intensive:Object.freeze({label:'Intensiv',refs:12,shortlist:32,beam:72,generations:6,children:16,screen:12,final:60,finalists:12})});
-const B4_OPT_ARCHIVE_CAP=8,B4_OPT_ARCHIVE_KEY=KEY+'.optimizerChampions';
+const B4_OPT_ARCHIVE_CAP=8,B4_OPT_ARCHIVE_KEY='spam.desk.v04.optimizerChampions';
 function b4OptBudget(key='standard'){const p=B4_OPT_PRESETS[key];if(!p)throw Error('Ungültige Suchintensität.');return {...p,key,maxFights:2*p.refs*((p.shortlist+B4_OPT_MAX_SAVED+B4_OPT_ARCHIVE_CAP+p.generations*p.children)*p.screen+p.finalists*p.final)};}
 function b4OptOrder(p){const x=[...p].sort((a,b)=>b.effHp-a.effHp||a.id.localeCompare(b.id));return [x[2],x[0],x[1],x[3]].map(k=>({id:k.id,slot:k.slot??k.talent??0}));}
 function b4OptKey(p){return p.map(k=>k.id+':'+(k.slot??k.talent??0)).sort().join('|');}
