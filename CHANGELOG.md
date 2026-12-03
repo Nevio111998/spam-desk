@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.21.0
+- Performance-Tracker: echte Ranked-Verläufe, vollständige 10/20/50-Fenster, Serien, UTC-Tage/Wochen, Deckentwicklung und Wilson-Intervalle.
+- Prospektive, lokale kontogebundene Decktests aus Optimierer und gespeicherten Decks, Modellreferenz und JSON-Bericht. Keine Rang-/MMR-Schätzung.
+
 ## Desk 0.20.0
 - Sammlungsstrategie: gesamter Katalog, fehlende Basiskarten und Talente, statische Einzelersetzung und ausgewählte Robustheitstests.
 - Kaufprioritäten für exportierte Angebote, Budgetreserve, Vielseitigkeit und JSON-Bericht. Kein automatischer Kauf.
