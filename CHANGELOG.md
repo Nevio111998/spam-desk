@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.30.0
+- Kampf-Optimizer 4.3: maximal zwei Varianten pro identischem Vier-Karten-Set im Finale; unterschiedliche Kartensets zuerst, reservierte Benchmarks für bestes gültiges gespeichertes Deck und einen früheren Finalisten. Elternvielfalt nach Karten- statt Karten-/Talentset.
+- Lokaler Favoritenspeicher je synchronisiertem Konto: bis acht verschiedene Kartensets, automatische Übernahme von bis drei unterschiedlichen Finalsets je erfolgreichem Lauf, Import alter Optimizer-JSONs 4.0 bis 4.3. Besitz, Talente und Fixierungen bei neuer Suche geprüft; alte Scores nicht für die neue Rangfolge verwendet. Lokaler Speicher noch nicht im Archiv-Backup; Löschen über Favoriten oder Reset.
+- Suchbudgets inkl. acht zusätzlicher Favoriten: maximal 3’840 / 14’848 / 58’752 Kämpfe. Engine 0.7.3 und Referenzlogik unverändert; 18 gezielte Regressionstests erfolgreich. Adaptive Stichprobe und unabhängige Gegner noch offen.
+
 ## Desk 0.29.0
 - Kampf-Optimizer 4.2: Suchintensität Schnell / Standard / Intensiv (bis 5/8/12 Referenzen, 1/3/6 Generationen, 6/8/12 Screening- und 24/40/60 Finalkämpfe je Gegner und Shop). Maximal 3’360 / 13’824 / 56’448 Kämpfe; tatsächlicher Aufwand abhängig von Kandidaten und Referenzen.
 - Referenzpool: verschiedene Karten-Sets, eindeutige Namen, bis zwei gespeicherte Decks und zwei bestätigte Archivgegner; synthetische Rollen-/Elementarchetypen mit Wiederverwendungsgrenze zwei angestrebt, deterministische Lockerung bei fehlenden Alternativen. Auswertung der tatsächlichen Diversität und Budgetdaten im JSON. Diagnoseimport bis zwölf Referenzen kompatibel.
