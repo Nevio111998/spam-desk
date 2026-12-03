@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.29.0
+- Kampf-Optimizer 4.2: Suchintensität Schnell / Standard / Intensiv (bis 5/8/12 Referenzen, 1/3/6 Generationen, 6/8/12 Screening- und 24/40/60 Finalkämpfe je Gegner und Shop). Maximal 3’360 / 13’824 / 56’448 Kämpfe; tatsächlicher Aufwand abhängig von Kandidaten und Referenzen.
+- Referenzpool: verschiedene Karten-Sets, eindeutige Namen, bis zwei gespeicherte Decks und zwei bestätigte Archivgegner; synthetische Rollen-/Elementarchetypen mit Wiederverwendungsgrenze zwei angestrebt, deterministische Lockerung bei fehlenden Alternativen. Auswertung der tatsächlichen Diversität und Budgetdaten im JSON. Diagnoseimport bis zwölf Referenzen kompatibel.
+- Engine 0.7.3 unverändert. 17 gezielte Tests bestanden; keine reale Kalibrierung, keine getrennten Testgegner oder direkten Finalduelle in dieser Version.
+
 ## Desk 0.28.2
 - Engine 0.7.3: Transfusion nur bei fehlenden LP und geeignetem lebendem Spender einplanen. KI berücksichtigt tatsächlich mögliche Heilung und Spenderverlust. Transfer heilt um den tatsächlich entzogenen Max-LP-Betrag (ohne Schadens-/Krit-/Elementmultiplikator). Spenderuntergrenze 1 Max-LP bleibt Modellannahme. Temporalität reduziert Cooldowns nach positiver tatsächlicher Heilung, nicht bei 0 LP; genaue Servertriggerregel unbestätigt. Echo/Reset und Sicherheitslimit unverändert.
 - Verderbtes Herz: sechs epische Elementarherzen aus Katalog, fehlende Werte bei 1.32 aus versionierter Shop-Referenz (historische Werte, nicht serververifiziert). Keine Resistenz-/Vitalherzen im Pool.
