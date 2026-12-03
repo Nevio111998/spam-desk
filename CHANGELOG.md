@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.28.2
+- Engine 0.7.3: Transfusion nur bei fehlenden LP und geeignetem lebendem Spender einplanen. KI berücksichtigt tatsächlich mögliche Heilung und Spenderverlust. Transfer heilt um den tatsächlich entzogenen Max-LP-Betrag (ohne Schadens-/Krit-/Elementmultiplikator). Spenderuntergrenze 1 Max-LP bleibt Modellannahme. Temporalität reduziert Cooldowns nach positiver tatsächlicher Heilung, nicht bei 0 LP; genaue Servertriggerregel unbestätigt. Echo/Reset und Sicherheitslimit unverändert.
+- Verderbtes Herz: sechs epische Elementarherzen aus Katalog, fehlende Werte bei 1.32 aus versionierter Shop-Referenz (historische Werte, nicht serververifiziert). Keine Resistenz-/Vitalherzen im Pool.
+- Optimizer 4.1.2, Diagnoseimport unterstützt alte und neue Berichte. 16 gezielte Tests bestanden. Sechs ursprüngliche Abbruchkämpfe und 80 Talentlücken müssen mit Nutzerkatalog erneut geprüft werden.
+
 ## Desk 0.28.1
 - Engine 0.7.2 / Kampf-Optimizer 4.1.1: Diagnose-only, Kampfregeln und Sicherheitslimit unverändert. Fehlerhafte Kämpfe erhalten genaue Seed-, Startseiten-, Rundendaten, Cooldown-Ursachen und Limit-Zustand.
 - Import bestehender Optimizer-Berichte 4.1/4.1.1: nur auffällige Zellen erneut simulieren (max. 2’000 Kämpfe), bis 16 vollständige Fehler-Traces, Vergleich mit Original und JSON-Export. Beim Nutzerbericht sind 160 Wiederholungen erforderlich. Kein erneuter kompletter Optimizer-Lauf nötig.
