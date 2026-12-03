@@ -1207,7 +1207,7 @@ function b4CompileCard(c,slot,skills,version){
   if(/Absorbiert eine Karte/.test(txt))warn('Absorbieren: freie Zielwahl im Modell als Gegnerziel angenommen');
   const freezeBranches=choice?txt.split(/-{2,}\s*oder\s*-{2,}/i).map(x=>/Einfrieren/.test(x)):null;
   if(!actions.length&&!/Provokation/.test(txt)){warn('keine ausführbare Aktion');continue;}
-  abilities.push({name:a.name||a.id,txt,actions,choice,branches,freezeBranches,board:/alle[n]? gegnerischen Karten|all enemy cards/i.test(txt),cd:Math.max(1,Math.ceil(a.cooldown)),initial:Math.max(1,Math.ceil(a.initialCooldown??a.cooldown)),uses:a.uses>0?Math.floor(a.uses):Infinity,precision:a.precision,crit:a.critChance,mult:a.critMultiplier,echo:clamp((echo?Number(echo[1].replace(',','.'))/100:0)+p.echo,0,1),reset:clamp((a.cooldownResetChance||0)/100,0,1),cost:cost?{value:Number(cost[1]),element:costMap[cost[2].toLowerCase()]}:null,castVamp:rich.includes('{kw:tox.Life Steal_R}')?.5:0,taunt:/Wendet Provokation/.test(txt)?Math.max(1,Math.ceil((a.duration||2)/2)):0,freeze:/Einfrieren|Freeze/.test(txt),priority:actions.some(x=>x.effect.startsWith('AddAllPlayerAttack'))?0:actions.some(x=>x.kind==='damage')?1:2});if(ok)supported++;
+  abilities.push({name:a.name||a.id,txt,actions,choice,branches,freezeBranches,board:/alle[n]? gegnerischen Karten|all enemy cards/i.test(txt),cd:Math.max(1,Math.ceil(a.cooldown)),initial:Math.max(1,Math.ceil(a.initialCooldown??a.cooldown)),uses:a.uses>0?Math.floor(a.uses):Infinity,precision:a.precision,crit:a.critChance,mult:a.critMultiplier,echo:clamp((echo?Number(echo[1].replace(',','.'))/100:(a.cooldownResetChance||0)/100)+p.echo,0,1),reset:0,cost:cost?{value:Number(cost[1]),element:costMap[cost[2].toLowerCase()]}:null,castVamp:rich.includes('{kw:tox.Life Steal_R}')?.5:0,taunt:/Wendet Provokation/.test(txt)?Math.max(1,Math.ceil((a.duration||2)/2)):0,freeze:/Einfrieren|Freeze/.test(txt),priority:actions.some(x=>x.effect.startsWith('AddAllPlayerAttack'))?0:actions.some(x=>x.kind==='damage')?1:2});if(ok)supported++;
  }
  return {id:c.id,slot,element:c.element,hp:p.hp,income:p.income,res:p.res,talent:p,passives,abilities,issues,supported,total,freeSlots:Math.max(0,3-list(c.abilities).length-passives.length),version};
 }
@@ -1250,7 +1250,7 @@ function b4Fight(a,b,opts){
  function cast(c,a){const t=team(c),enemy=foes(c);if(!pay(c,a)||c.frozen||a.remaining<=0||a.next>t.turn)return false;
   if(a.cost){if(a.cost.element==='hp')c.hp-=a.cost.value;else bonus(t,a.cost.element,-a.cost.value,false);}
   a.used++;a.remaining--;a.next=t.turn+a.cd;c.casts++;t.casts++;if(rng()>=clamp((a.precision+c.precision)/100,0,1)){log({type:'miss',card:c.p.id,ability:a.name});return true;}
-  const chance=clamp((a.crit+c.crit)/100,0,1),critical=rng()<chance,crit=critical?Math.max(1,a.mult+c.critMult):1,echo=rng()<a.echo,resetRoll=rng()<a.reset,damageBefore=t.damage,healBefore=t.heal,kills=c.kills;
+  const chance=clamp((a.crit+c.crit)/100,0,1),critical=rng()<chance,crit=critical?Math.max(1,a.mult+c.critMult):1,echo=rng()<a.echo,damageBefore=t.damage,healBefore=t.heal,kills=c.kills;
   let actions=a.actions,branch=null;if(a.choice){const score=k=>actions.filter(x=>x.chain===k).reduce((s,x)=>{const v=Math.max(0,(x.min+x.max)/2),z=target(c,x.element),f=ally(c);return s+(x.kind==='damage'?v*(1+(t.bonus[x.element]||0)*.1)*(a.board?live(enemy).length:1)*(1-(z?res(z,x.element):0)/100):x.kind==='heal'?Math.min(v,f?f.maxHp-f.hp:0)*1.2:x.effect==='AddCooldown'?20:0);},0);const scores=a.branches.map(k=>({k,v:score(k)})),best=Math.max(...scores.map(x=>x.v));branch=pick(scores.filter(x=>x.v===best)).k;actions=actions.filter(x=>!x.chain||x.chain===branch);}
   let dealt=0,foe=null,friend=null,chain=null,absorb=null;const touched=new Set(),healed=new Set(),m=e=>Math.max(0,1+.1*((t.bonus[e]||0)+(ELS.includes(e)&&opts.terrain===e?5:0))*(has(c,'Multiplicator')?2:1)),allAllies=/alle[n]? verbündeten Karten/.test(a.txt),random=/Zufällig|zufällige Gegner|zufälliger Gegner/i.test(a.txt);
   if(a.taunt){const z=/zufällige.*Karte/.test(a.txt)?pick(live(t).filter(z=>!z.taunt)):c;if(z)z.taunt=a.taunt;}
@@ -1298,7 +1298,7 @@ function b4Fight(a,b,opts){
   if(applyFreeze||has(c,'Frozen'))for(const z of [...touched,...healed])freeze(c,z);
   if(applyFreeze&&!touched.size&&foe)freeze(c,foe);
   if(c.hp>0&&dealt>0){const leech=Math.max(val(c,'Life Steal')/100,a.castVamp);if(leech>0)heal(c,c,dealt*leech,true);if(val(c,'ContreCoup'))hit(null,c,dealt*val(c,'ContreCoup')/100,{raw:true});}
-  if(c.hp>0&&(echo||resetRoll||has(c,'Reset')&&c.kills>kills)){a.next=t.turn;log({type:echo?'echo':'reset',card:c.p.id,ability:a.name});}
+  if(c.hp>0&&(echo||has(c,'Reset')&&c.kills>kills)){a.next=t.turn;log({type:echo?'echo':'reset',card:c.p.id,ability:a.name});}
   log({type:'cast',card:c.p.id,ability:a.name,damage:t.damage-damageBefore,heal:t.heal-healBefore,critical,chance,branch});return true;
  }
  function shop(t){const eligible=live(t).filter(c=>c.slots>0);if(!eligible.length){t.spamtons+=10;return;}
