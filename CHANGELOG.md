@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.23.4
+- Engine 0.5.4: Antizipation (Startphase, gemeinsames Einzelziel), einmaliger Konter unter 25% LP mit Reaktionswarteschlange, zufälliger katalogbasierter Angriff in Zug 6 und zufällige Startpassive für Nouvelle vie sowie TCoeurCorrompu, soweit im geladenen Pool vorhanden.
+- Reaktionsereignisse im Protokoll; acht gezielte Kampf-Regressionstests. Timing, Auswahlpool, Slots und Kosten-/Cooldown-Verhalten der erzwungenen Fähigkeiten bleiben Modellannahmen; Transformation und Nebel weiterhin offen.
+
 ## Desk 0.23.3
 - Engine 0.5.3: sechs weitere Talenttypen mit zeitgesteuertem Slot-Ersatz (Bomba/Immunität/Elementaratem), LP-abhängiger Evolution ursprünglicher Passive, 10%-Heilungsumkehr bei direkten gegnerischen Angriffen und einmaliger Revitalisierung.
 - Horn-Fähigkeiten setzen LP auf einen Zielprozentsatz; Immunitäts- und Mysterium-Slotaktionen modelliert. Freie Ziel-/Slotwahl, Seltenheitsübergänge und Triggergrenzen bleiben ausdrücklich approximiert. Sieben gezielte Kampf-Regressionstests einschliesslich neuer Szenarien.
