@@ -1,5 +1,10 @@
 # Changelog
 
+## Desk 0.31.0
+- Kampf-Optimizer 4.4: nach Screening und Evolution erhalten bis 12/16/24 vielfältige Kandidaten zusätzliche 12/16/24 Kämpfe je Gegner und Shop (Schnell/Standard/Intensiv). Zusammen 18/24/36 Kämpfe je Zelle, gleich grosse Stichproben für die vertiefte Rangliste. Nur vertieft geprüfte technisch gültige Kandidaten gelangen ins Finale. Eigenes Deck und früherer Favorit als Benchmarks reserviert, höchstens zwei Varianten je Kartenset.
+- Drei disjunkte Seed-Blöcke, gewichtete Zusammenführung der ursprünglichen und zusätzlichen Ergebnisse; finale Seeds unverändert getrennt. JSON enthält refineSeeds, refineFights, refineSelection, refineExtra und refined. Fehlerdiagnose kann zusätzliche Stichprobe reproduzieren; Favoritenimport unterstützt 4.4.
+- Maximalbudgets 5’280 / 18’944 / 72’576 Kämpfe. Engine 0.7.3 unverändert, 19 gezielte Tests bestanden. Weiterhin heuristische Vorauswahl, kein sequenzieller Signifikanztest; Elternwahl der Evolution bleibt beim ersten Screening. Unabhängige Gegner und Finalduelle offen.
+
 ## Desk 0.30.0
 - Kampf-Optimizer 4.3: maximal zwei Varianten pro identischem Vier-Karten-Set im Finale; unterschiedliche Kartensets zuerst, reservierte Benchmarks für bestes gültiges gespeichertes Deck und einen früheren Finalisten. Elternvielfalt nach Karten- statt Karten-/Talentset.
 - Lokaler Favoritenspeicher je synchronisiertem Konto: bis acht verschiedene Kartensets, automatische Übernahme von bis drei unterschiedlichen Finalsets je erfolgreichem Lauf, Import alter Optimizer-JSONs 4.0 bis 4.3. Besitz, Talente und Fixierungen bei neuer Suche geprüft; alte Scores nicht für die neue Rangfolge verwendet. Lokaler Speicher noch nicht im Archiv-Backup; Löschen über Favoriten oder Reset.
