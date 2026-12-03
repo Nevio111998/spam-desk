@@ -1,3 +1,8 @@
+## 0.33.2 – Gegnerpool und Modellwahl
+
+- Kampf-Optimizer als Standard; importierter Pool aktiviert Kampfmodell und ausreichendes Suchbudget automatisch.
+- Alte Modelle können nicht versehentlich mit importiertem Gegnerpool laufen; bestehende Beam-Suche unverändert.
+
 ## 0.33.1 – Manueller Gegnerbenchmark
 
 - Separater lokaler Benchmark-Import mit 3–12 selbst zusammengestellten Decks, gleich gewichtet; keine vorgetäuschte Ranked-Statistik.
