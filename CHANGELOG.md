@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.27.0
+- Experimenteller Kampf-Optimizer 4.0 als zusätzliches Bewertungsmodell: statische Vorauswahl bis 24 Kartensets und bis acht passende gespeicherte Decks; drei bis fünf feste Referenzgegner aus eigenen Decks, bestätigtem menschlichem Ranked-Archiv und synthetischen Katalog-Archetypen.
+- Gepaarte Startspieler, adaptive Kampf-KI, Kontroll- und Shop-Szenarien, acht Screening- und 24 Finalkämpfe pro Gegner/Shop, maximal acht Finalisten mit getrennten Seeds. Score 70 % Mittelwert + 30 % schlechteste Zelle. Offene Fälle keine Siege; ungültige Endzustände und Aktivierungslimits schliessen Rangwertung aus. Matchup-Tabelle, Modelllücken, JSON-Export und Übergabe an Kampflabor. Zwölf gezielte Regressionstests; Engine bleibt 0.7.1, keine reale Kalibrierung.
+
 ## Desk 0.26.0
 - Engine 0.7.1: Robustheitsprüfung im Kampflabor über drei Seed-Blöcke und gepaarte Startspieler, gemeinsame Seeds für Strategie-/Shop-Szenarien, konservative Monte-Carlo-Intervalle, Startvorteil und Seed-Spanne, Zustandstests und A/B-Tausch-Diagnose.
 - JSON-Validierungsbericht mit Einzelresultaten, Einstellungen, Modelllücken und getrenntem Archivvergleich. Laufzeitlücken auch ohne Trace erfasst. Elf gezielte Regressionstests; keine reale Kalibrierung oder Optimizer-Anbindung.
