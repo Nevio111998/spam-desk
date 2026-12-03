@@ -196,3 +196,7 @@ Schema `spamdesk-meta-v1`: `permissionConfirmed:true`, `source` (Bezeichnung), `
 ## Desk 0.33.1 – Manueller Gegnerbenchmark (Optimizer 4.6.1)
 
 Separater lokaler JSON-Import `spamdesk-benchmark-v1`: `patch` (exakter Katalogpatch), `source` (eigene Bezeichnung), `decks` (3–12 selbst zusammengestellte Testvarianten; je `name`, `cards` mit vier verschiedenen Katalog-IDs und expliziten Talent-Slots 0–3). Keine fremden Statistiken, Auftrittszahlen, Freigabebestätigungen oder behauptete Ranglisten. Talente und Reihenfolge sind Modellannahmen. Reihenfolge der Testdecks wird erhalten; je nach Intensität maximal 5/8/12 modellierbare Decks, bei Intensiv alle zehn eines Zehnerpools. Gleichgewichtete Gegner in allen Suchphasen, gleiche Shop-Gewichte, Worst-Case-Anteil 30 %. Keine Marktanteile, empirische Meta-Abdeckung oder reale Siegquote. Bisheriger freigabebasierter Ranked-Import unverändert. Kein Addon-Update.
+
+## Desk 0.33.2 – Gegnerpool und Modellwahl
+
+Kampf-Optimizer 4.6.1 ist jetzt Standard. Beim Laden oder Auswählen eines importierten Pools wird das Kampfmodell automatisch aktiviert; Suchbudget mindestens Standard bei 6–8 bzw. Intensiv ab 9 Decks. Die vorhandene Beam-Suche für grosse Sammlungen wird unverändert genutzt. Bei bewusster Wahl eines älteren Modells wird der importierte Pool deaktiviert, aber gespeichert. Die 300'000-Varianten-Grenze der alten Modelle bleibt erhalten. Kein Addon-Update, keine Änderung der Kampf-Engine oder Meta-Daten.
