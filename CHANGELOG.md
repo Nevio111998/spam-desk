@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.24.0
+- Engine 0.6: neue adaptive Kampfstrategie (Beta), mit dynamischer Reihenfolge, gemeinsamen legalen Zielkandidaten, Wahlzweigen, erwarteten Krit-/Treffereffekten, Kill-Nutzen, Heilung, Kontrolle, Elementaufbau und Kosten. Situative Fähigkeiten und teure Aktionen können zurückgehalten werden. Alte Fokus-/Bedrohungs-/Resistenz-/Zufallsmodi bleiben verfügbar.
+- Deterministische, zustandsabhängige Nutzenheuristik ohne Zugriff auf zukünftige Zufallswürfe; protokollierte KI-Entscheidungen. Neun gezielte Kampf-Regressionstests. Noch keine validierte Ranked-Spielstärke und kein vollständiger Tox-Shop.
+
 ## Desk 0.23.4
 - Engine 0.5.4: Antizipation (Startphase, gemeinsames Einzelziel), einmaliger Konter unter 25% LP mit Reaktionswarteschlange, zufälliger katalogbasierter Angriff in Zug 6 und zufällige Startpassive für Nouvelle vie sowie TCoeurCorrompu, soweit im geladenen Pool vorhanden.
 - Reaktionsereignisse im Protokoll; acht gezielte Kampf-Regressionstests. Timing, Auswahlpool, Slots und Kosten-/Cooldown-Verhalten der erzwungenen Fähigkeiten bleiben Modellannahmen; Transformation und Nebel weiterhin offen.
