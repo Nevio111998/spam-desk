@@ -1,5 +1,9 @@
 # Changelog
 
+## Desk 0.25.0
+- Engine 0.7: erweitertes, ausdrücklich historisches Tox-Shop-Szenario mit 95 Varianten in 34 Familien, bekannten Preisänderungen für Spamland/Bomba, Glück, Rerolls, Skip, gemeinsamen Szenario-Banns und Slot-Ersatz. Kaufheuristik wägt Team-/Kartennutzen gegen Slot- und Spamton-Kosten ab; Jackpot beeinflusst Sparentscheidungen.
+- Shop-Option, Angebots-/Kaufprotokoll, Reroll-/Skip-Zähler und JSON-Einstellungen; Kontrolltest und vorheriges Teilszenario bleiben erhalten. Kein vollständig verifizierter Shop für 1.32. Zehn gezielte Kampf-Regressionstests.
+
 ## Desk 0.24.0
 - Engine 0.6: neue adaptive Kampfstrategie (Beta), mit dynamischer Reihenfolge, gemeinsamen legalen Zielkandidaten, Wahlzweigen, erwarteten Krit-/Treffereffekten, Kill-Nutzen, Heilung, Kontrolle, Elementaufbau und Kosten. Situative Fähigkeiten und teure Aktionen können zurückgehalten werden. Alte Fokus-/Bedrohungs-/Resistenz-/Zufallsmodi bleiben verfügbar.
 - Deterministische, zustandsabhängige Nutzenheuristik ohne Zugriff auf zukünftige Zufallswürfe; protokollierte KI-Entscheidungen. Neun gezielte Kampf-Regressionstests. Noch keine validierte Ranked-Spielstärke und kein vollständiger Tox-Shop.
