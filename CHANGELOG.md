@@ -1,5 +1,8 @@
 # Changelog
 
+## Desk 0.21.1
+- Performance: standardmässig alle Partien und Gegner; Decktests zählen unbekannten Botstatus im Gesamtergebnis mit.
+
 ## Desk 0.21.0
 - Performance-Tracker: echte Ranked-Verläufe, vollständige 10/20/50-Fenster, Serien, UTC-Tage/Wochen, Deckentwicklung und Wilson-Intervalle.
 - Prospektive, lokale kontogebundene Decktests aus Optimierer und gespeicherten Decks, Modellreferenz und JSON-Bericht. Keine Rang-/MMR-Schätzung.

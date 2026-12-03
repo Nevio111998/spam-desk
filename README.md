@@ -107,3 +107,6 @@ Eigener Tab für hypothetische Einzelkäufe. Alle fehlenden Basiskarten und gesp
 ## Persönlicher Performance-Tracker (Desk 0.21)
 
 Neuer Tab mit echten Archivdaten: standardmässig bestätigte menschliche Ranked-Spiele, Gegner-/Modus-/Zeitraum-/Deckfilter, kumulierte und rollierende Winrates über vollständige 10/20/50 datierte Entscheidungen, vorherige nicht überlappende Fenster, Wilson-Intervalle, Serien, UTC-Tage/Wochen, Deckentwicklung und tatsächliche Kampfmetriken. Prospektive Deckbeobachtungen aus Optimierer und gespeicherten Decks: lokaler kontogebundener Startzeitpunkt, Modell-/Katalogreferenz, nur spätere exakte Karten-/Talentkombinationen (Position ignoriert), Gegnerstatus getrennt, beenden/löschen und JSON-Export ohne Match-/Konto-IDs. Beobachtungen sind nicht Teil des bestehenden Matcharchiv-Backups; lokales Löschen entfernt sie. Keine Rang/MMR- oder Matchpatchhistorie verfügbar; kein kausaler Modellnachweis. Kein neues Addon, keine Änderung an Modellen oder Matcharchiv.
+
+### 0.21.1
+Performance startet mit allen Partien und Gegnern, inklusive unbekanntem Botstatus. Decktests zeigen alle passenden Ranked-Partien als Hauptwert und trennen Gegnerstatus zusätzlich. Kein Botstatus wird geraten.
