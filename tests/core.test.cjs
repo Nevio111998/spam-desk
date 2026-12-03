@@ -345,3 +345,12 @@ test('Battle optimizer 4.6: authorized patch-specific meta import, ownership-ind
  const p=cards(20),q=await B.b4OptEvaluate([{key:'d',name:'D',source:'saved',cards:p,compiled:B.b4CompileDeck(p,by,'1.32')}],refs,{version:'1.32',seed:42,screen:2,refine:4,refineCandidates:1,final:4,finalists:1});
  assert.equal(q.screened[0].refined.cells.length,6);assert.ok(q.results[0].final.weighted);assert.ok(q.results[0].final.cells.every(c=>typeof c.weight==='number'));assert.ok(Math.abs(q.results[0].final.mean-(q.results[0].final.byScenario.off+q.results[0].final.byScenario.expanded)/2)<1e-10);
 });
+
+
+test('Battle optimizer 4.6.1: manual benchmark is separate, equally weighted, no invented appearances',()=>{
+ const src=fs.readFileSync('desk.js','utf8'),a=src.indexOf('const ELS='),b=src.indexOf('function renderOptimizer(',a),x=src.indexOf('const SIM_VERSION='),y=src.indexOf('function simLaunch(',x),ctx=vm.createContext({setTimeout});
+ vm.runInContext("const list=v=>Array.isArray(v)?v:[];const num=v=>typeof v==='number'&&Number.isFinite(v)?v:0;"+src.slice(a,b)+src.slice(x,y)+";globalThis.B={b4MetaSnapshot,b4MetaRefs};",ctx);
+ const es=['fire','water','nature','earth','light','shadow'],make=i=>({id:'c'+i,name:'Card '+i,element:es[i%6],hp:450,spamton:5,skills:[],talents:[],resistances:Object.fromEntries(es.map(e=>[e,0])),abilities:[{name:'Hit',cooldown:1,precision:95,critChance:5,critMultiplier:2,uses:0,actions:[{effect:'damage',kind:'damage',min:35,max:45,element:es[i%6],chain:0}]}]});
+ const by=new Map(Array.from({length:40},(_,i)=>[make(i).id,make(i)])),raw={schema:'spamdesk-benchmark-v1',patch:'1.32',source:'Own hypothetical variants',decks:Array.from({length:10},(_,i)=>({name:'D'+i,cards:Array.from({length:4},(_,j)=>({id:'c'+(4*i+j),slot:0}))}))};
+ const B=ctx.B,v=B.b4MetaSnapshot(raw,by,'1.32'),q=B.b4MetaRefs(v,by,'1.32',12);assert.equal(v.mode,'Benchmark');assert.equal(q.refs.length,10);assert.equal(q.meta.coverage,null);assert.equal(q.meta.weighting,'equal_weight_manual_benchmark');assert.ok(q.refs.every(r=>r.weight===.1&&r.appearances===undefined&&r.assumedTalents&&r.assumedOrder));assert.equal(q.refs[0].cards[0].id,'c0');assert.equal(q.refs[9].cards[0].id,'c36');assert.equal(B.b4MetaRefs(v,by,'1.32',8).refs.length,8);assert.throws(()=>B.b4MetaSnapshot(raw,by,'1.31'));assert.throws(()=>B.b4MetaSnapshot({...raw,decks:[...raw.decks,raw.decks[0]]},by,'1.32'));assert.throws(()=>B.b4MetaSnapshot({...raw,schema:'spamdesk-meta-v1'},by,'1.32'));
+});
